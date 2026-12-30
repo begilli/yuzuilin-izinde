@@ -35,6 +35,7 @@ Bu sonuç gerçek telefon ya da tablette alınmadı. "Denenmeyenler" bölümü o
 - 1980 dönemi 1979 yazısıyla açılmıyor; 2026'dan sonra çarpınca dev yıl rakamı kaybolmuyor.
 - Görüntü kalitesi bir kez düşünce sonsuza dek düşük kalmıyor.
 - İki parmakla oynarken zıplama kesilmiyor; duraklatmada müzik başlamıyor; oyun sonu ekranı yanlışlıkla atlanmıyor.
+- Eğitim yönergesi oyuncunun kullandığı girdiyi anlatıyor: kalemli tabletlerde (S Pen) dokunarak oynayana artık "Boşluk tuşuna bas" demiyor.
 - Havada duran yapılar, taşan panolar, dönem adlarındaki i/İ ve bazı tarih bilgileri düzeltildi.
 - Son turda: kilitli dönem bildirimi hiçbir düğmenin üstüne binmiyor ve okunuyor; fıstık çamlarının tacı gövdeye değiyor; 2005 panosundaki "TL" çerçeveden ayrıldı; ışık sayısı da binlik ayraçla yazılıyor ("1.964").
 

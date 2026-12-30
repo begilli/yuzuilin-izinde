@@ -192,7 +192,17 @@
   };
 
   // ------------------------------------------------------------- eğitim
-  const touchy = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  // Yönergeler dokunmayı mı klavyeyi mi anlatsın? Oyuncunun en son kullandığı girdi belirler. Yalnızca cihaza
+  // bakmak yetmez: kalem destekli tabletlerde Android WebView '(pointer: coarse)' için hayır diyor.
+  // (Klavye sayılanlar: zıplama tuşları ve Enter; Android'in geri ve ses tuşları sayılmaz.)
+  let lastTouch = null;
+  window.addEventListener('pointerdown', (e) => { if (e.pointerType) lastTouch = e.pointerType !== 'mouse'; }, true);
+  window.addEventListener('keydown', (e) => { if (/^(Space|ArrowUp|KeyW|KeyZ|Enter|NumpadEnter)$/.test(e.code)) lastTouch = false; }, true);
+  const touchy = () => {
+    if (lastTouch !== null) return lastTouch;
+    const mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+    return mm('(pointer: coarse)') || (navigator.maxTouchPoints > 0 && mm('(hover: none)'));
+  };
   const TUT = {
     jump: () => ({ icon: touchy() ? 'tap' : 'key', title: 'Zıpla', text: touchy() ? 'Engelin üzerinden atlamak için ekrana dokun.' : 'Engelin üzerinden atlamak için <kbd>Boşluk</kbd> tuşuna bas.' }),
     double1: () => ({ icon: touchy() ? 'tap' : 'key', title: 'Yüksek engel', text: touchy() ? 'Önce dokun ve zıpla…' : 'Önce <kbd>Boşluk</kbd> ile zıpla…' }),
