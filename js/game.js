@@ -312,8 +312,10 @@
     if (kind === 'stairs') { for (let i = 0; i < 5; i++) L(i * 40, -46 - i * 30); for (let i = 1; i < 5; i++) L(160 + i * 40, -166 + i * 30); return 320; }
     if (kind === 'crown') {
       // çift zıplama ödülü: yayın yalnızca tepesi (tek zıplamanın ulaşamadığı yükseklik)
-      const T = airTime('double'), ta = apexTime('double'), x0 = -v * ta;
-      for (let i = 0; i < 9; i++) { const t = U.lerp(0.1, T - 0.1, i / 8); const h = feetHeight(t, 'double'); if (h > 150) L(x0 + v * t + v * ta, -(h + 44)); }
+      // (tek zıplamanın eriştiği en yüksek ışık: 164 + 78 + 36 = 278 birim → ayak yolu 234'ün üstünde olmalı)
+      const top = [];
+      for (let t = 0; t < airTime('double'); t += 0.005) if (feetHeight(t, 'double') > 240) top.push(t);
+      for (let i = 0; i < 6; i++) { const t = U.lerp(top[0], top[top.length - 1], i / 5); L(v * t, -(feetHeight(t, 'double') + 44)); }
       return 0;
     }
     for (let i = 0; i < 6; i++) L(i * 46, -40 - Math.sin((i / 5) * Math.PI) * 36);
@@ -980,8 +982,10 @@
         const s = G.segAfter(p.x - 30);
         p.x = Math.max(p.x, s.x0 + 50);
         p.y = -240; p.vy = 0; p.ground = false; p.jumps = 1;
-        G.obs.forEach((o) => { if (o.x > p.x - 120 && o.x < p.x + 520 && !o.tut) o.alive = false; });
-        G.plats = G.plats.filter((pl) => !(pl.x + pl.w > p.x - 100 && pl.x < p.x + 520));
+        const near = (q) => q.x + q.w > p.x - 100 && q.x < p.x + 520;
+        // kaldırılan platformun üstündeki engel de kalkar (yoksa havada asılı kalıyordu)
+        G.obs.forEach((o) => { if (((o.x > p.x - 120 && o.x < p.x + 520) || (o.y < 0 && G.plats.some((q) => near(q) && o.x >= q.x && o.x < q.x + q.w))) && !o.tut) o.alive = false; });
+        G.plats = G.plats.filter((pl) => !near(pl));
         G.fx.flash = 0.6;
         G.emit('respawn');
       } else if (died) {

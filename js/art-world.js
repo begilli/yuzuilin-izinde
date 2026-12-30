@@ -143,8 +143,8 @@
   // w,h: görsel boyut; hit: [x0, x1, top] (sol alt köşeye göre)
   A.OBS = {
     rock: { w: 66, h: 44, hit: [8, 58, 36], draw(x, r) { x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(-2, -26, 18, -34); x.quadraticCurveTo(30, -46, 46, -36); x.quadraticCurveTo(66, -30, 66, 0); x.closePath(); x.fill(); x.beginPath(); x.ellipse(52, -6, 14, 9, 0, Math.PI, TAU); x.fill(); } },
-    stump: { w: 50, h: 50, hit: [8, 42, 44], draw(x) { x.beginPath(); x.moveTo(4, 0); x.quadraticCurveTo(10, -8, 12, -44); x.lineTo(38, -46); x.quadraticCurveTo(40, -8, 48, 0); x.closePath(); x.fill(); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(6, -6, 12, -10); x.lineTo(14, 0); x.fill(); x.beginPath(); x.ellipse(25, -45, 13.5, 4, 0, 0, TAU); x.fill(); x.beginPath(); x.moveTo(30, -46); x.lineTo(34, -62); x.lineTo(36, -46); x.fill(); } },
-    log: { w: 132, h: 36, hit: [8, 124, 30], draw(x) { x.beginPath(); P.capsule(x, 16, -16, 16, 118, -14, 14); x.fill(); x.beginPath(); x.ellipse(118, -14, 6, 13, 0, 0, TAU); x.fill(); x.beginPath(); x.moveTo(60, -26); x.lineTo(70, -46); x.lineTo(74, -44); x.lineTo(68, -26); x.fill(); x.beginPath(); x.moveTo(30, -28); x.lineTo(22, -40); x.lineTo(26, -42); x.lineTo(36, -28); x.fill(); } },
+    stump: { w: 50, h: 50, pad: 16, hit: [8, 42, 44], draw(x) { x.beginPath(); x.moveTo(4, 0); x.quadraticCurveTo(10, -8, 12, -44); x.lineTo(38, -46); x.quadraticCurveTo(40, -8, 48, 0); x.closePath(); x.fill(); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(6, -6, 12, -10); x.lineTo(14, 0); x.fill(); x.beginPath(); x.ellipse(25, -45, 13.5, 4, 0, 0, TAU); x.fill(); x.beginPath(); x.moveTo(30, -46); x.lineTo(34, -62); x.lineTo(36, -46); x.fill(); } },
+    log: { w: 132, h: 36, pad: 14, hit: [8, 124, 30], draw(x) { x.beginPath(); P.capsule(x, 16, -16, 16, 118, -14, 14); x.fill(); x.beginPath(); x.ellipse(118, -14, 6, 13, 0, 0, TAU); x.fill(); x.beginPath(); x.moveTo(60, -26); x.lineTo(70, -46); x.lineTo(74, -44); x.lineTo(68, -26); x.fill(); x.beginPath(); x.moveTo(30, -28); x.lineTo(22, -40); x.lineTo(26, -42); x.lineTo(36, -28); x.fill(); } },
     crate: { w: 56, h: 56, hit: [4, 52, 54], draw(x, rim) { x.beginPath(); P.rrect(x, 0, -56, 56, 56, 2); x.fill(); if (!rim) { x.save(); x.fillStyle = 'rgba(255,240,210,0.09)'; x.fillRect(4, -52, 48, 2); x.fillRect(4, -30, 48, 2); x.fillRect(4, -8, 48, 2); x.save(); x.translate(28, -28); x.rotate(-0.78); x.fillRect(-36, -1.5, 72, 3); x.restore(); x.restore(); } } },
     crates: { w: 60, h: 112, hit: [5, 55, 108], draw(x, rim) { x.beginPath(); P.rrect(x, 0, -56, 58, 56, 2); P.rrect(x, 4, -112, 54, 54, 2); x.fill(); if (!rim) { x.save(); x.fillStyle = 'rgba(255,240,210,0.09)'; [0, -56].forEach((o) => { x.fillRect(5, o - 50, 48, 2); x.fillRect(5, o - 28, 48, 2); x.save(); x.translate(30, o - 28); x.rotate(-0.78); x.fillRect(-34, -1.5, 68, 3); x.restore(); }); x.restore(); } } },
     // eğitim için üç kasalık kule (çift zıplama gerektirir)
@@ -311,9 +311,9 @@
     } },
     blockTower: { w: 66, h: 182, hit: [4, 62, 176], draw(x, rim) {
       x.beginPath(); x.rect(0, -6, 66, 6);
-      for (let r = 0; r < 13; r++) for (let i = 0; i < 3; i++) x.rect(2 + i * 21 + (r % 2 ? 4 : 0) - (r % 2 && i === 2 ? 8 : 0), -18 - r * 12.6, 20, 12);
+      for (let r = 0; r < 14; r++) for (let i = 0; i < 3; i++) x.rect(2 + i * 21 + (r % 2 ? 4 : 0) - (r % 2 && i === 2 ? 8 : 0), -18 - r * 12.6, 20, 12);
       x.fill();
-      if (!rim) tex(x, (t) => { for (let r = 0; r < 13; r++) for (let i = 0; i < 3; i++) t.fillRect(8 + i * 21 + (r % 2 ? 4 : 0), -14 - r * 12.6, 5, 4); });
+      if (!rim) tex(x, (t) => { for (let r = 0; r < 14; r++) for (let i = 0; i < 3; i++) t.fillRect(8 + i * 21 + (r % 2 ? 4 : 0), -14 - r * 12.6, 5, 4); });
     } },
     tireTower: { w: 64, h: 182, hit: [4, 60, 176], draw(x, rim) {
       x.beginPath();

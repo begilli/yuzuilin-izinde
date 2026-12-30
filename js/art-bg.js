@@ -452,7 +452,7 @@
         row(s, x0, x1, r, 4, (rr) => [U.lerp(26, 40, rr()), U.lerp(20, 30, rr())], (x, yy, w, h) => { if (s(x) < -6) { if (y >= 1975 && r() < 0.5) apt(c, em, x, yy, w * 1.2, r.int(3, 6), y, r); else P.house(c, em, x, yy, w, h, { floors: r() < 0.5 ? 2 : 1, lit: 0.4 }, r); } }, 4, 24);
         for (let i = 0; i < 3; i++) { const x = U.lerp(x0, x1, r()); if (s(x) < -6) { const k = r(); if (y >= 1960 && k < 0.4) P.palm(c, x, at(s, x), U.lerp(50, 70, r()), r); else if (k < 0.75) P.umbrellaPine(c, x, at(s, x), U.lerp(50, 70, r()), r); else P.cypress(c, x, at(s, x), U.lerp(50, 80, r()), r); } }
       };
-      cape(8, 130); cape(W - 130, W - 8);
+      cape(36, 150); cape(W - 150, W - 36); // yapraklar ve çatılar parça kenarında kesilmesin
       if (r() < 0.5) { const x = r() < 0.5 ? U.lerp(40, 100, r()) : U.lerp(W - 100, W - 40, r()); if (s(x) < -8) lighthouse(c, em, x, at(s, x), 90); }
     },
   };
