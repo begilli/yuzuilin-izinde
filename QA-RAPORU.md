@@ -1,10 +1,10 @@
 # QA Raporu — Yüzyılın İzinde 1.1.0
 
-Tarih: 30 Aralık 2026 · Denenen sürüm: `51b945b` · Ortam: Linux'ta başsız Chrome (dokunma, ekran boyutu ve Android köprüsü taklit) ve tarayıcısız oyun simülasyonu
+Tarih: 30 Aralık 2026 · Denenen sürüm: `6e9d1a9` · Ortam: Linux'ta başsız Chrome (dokunma, ekran boyutu ve Android köprüsü taklit), tarayıcısız oyun simülasyonu ve Android 11 öykünücüsü
 
 ## Sonuç
 
-404 otomatik denetimin hepsi geçti. Aynı denetimler düzeltmelerden önceki sürümde (1.0.0) 265 geçti, 138 kaldı verdi; o 138'in hepsi düzeldi, eskiden çalışan hiçbir şey bozulmadı. Uzun koşu ve daha çok ekran boyutuyla yapılan ek turda da (238 denetim) kalan olmadı.
+420 otomatik denetimin hepsi geçti. Düzeltmelerden önceki sürümde (1.0.0) o günkü 403 denetimin 265'i geçmiş, 138'i kalmıştı; o 138'in hepsi düzeldi, eskiden çalışan hiçbir şey bozulmadı. Son küçük düzeltmelerden bir önceki sürümde (`51b945b`) uzun koşu ve daha çok ekran boyutuyla yapılan ek turda da (238 denetim) kalan olmadı.
 
 Bu sonuç gerçek telefon ya da tablette alınmadı. "Denenmeyenler" bölümü o yüzden önemli.
 
@@ -24,6 +24,7 @@ Bu sonuç gerçek telefon ya da tablette alınmadı. "Denenmeyenler" bölümü o
 | Android köprüsü | Taklit Capacitor ve Play Games ile geri tuşu, arka plan, skor gönderme | Geçti |
 | Paket | `www` ve `_site` çıktıları açılıp oynandı | Eksik dosya ve dış istek yok |
 | Android derlemesi | Deneme APK'sı bu ortamda derlendi; içindeki oyun dosyaları bu sürümle birebir aynı | Derlendi |
+| Android öykünücüsü | Android 11, sistem WebView 83: kurulum, üstüne güncelleme, açılış, eğitim, dokunma, geri tuşu, rekor, gizlilik sayfası | Geçti; öykünücü çok yavaş olduğundan akıcılık ve ses ölçülemedi |
 
 ## 1.1.0'da düzelen başlıca hatalar
 
@@ -46,11 +47,11 @@ Bu sonuç gerçek telefon ya da tablette alınmadı. "Denenmeyenler" bölümü o
 ## Denenmeyenler
 
 - **Gerçek telefon ve tablet:** akıcılık, ısınma, dokunma hissi, titreşim, çentikli ekran.
-- **Safari ve Firefox;** eski Android WebView yalnız koddan denetlendi.
+- **Safari ve Firefox;** WebView 83'ten eski sürümler.
 - **Gerçek Play Games:** oturum açma, skorun tabloda görünmesi. Kimlikler henüz girilmedi.
 - **Ses:** kulakla dinlenmedi.
 - **GitHub Actions:** iş akışları GitHub'da çalıştırılmadı.
-- **İmzalı sürüm (`.aab`)** ve yeni APK'nın eskisinin üstüne kurulması.
+- **İmzalı sürüm (`.aab`).**
 
 ## Gerçek cihazda elle denenecekler
 
