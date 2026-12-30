@@ -357,13 +357,16 @@
     // Çift zıplama gerektiren/ödüllendiren desenler seyrektir (kule, geniş çukur, taç);
     // kule ve geniş çukur yalnızca koşarken çıkar.
     const running = v > 300;
+    // Dalganın başında yalnız alçak platform (kağnı) çıkar: vagon, otobüs, kamyon ve konteynere binmek
+    // yüksek engeli aşmaktan zordur, onlar da zorluk biraz yükselince gelir.
+    const plats = d > 0.2 ? era.plat : era.plat.filter((t) => A.PLAT[t].h <= 70);
     const weights = {
       single: 4, double: 0.6 + 1.6 * d, tall: d > 0.2 ? 0.4 + 1.2 * d : 0, pit: 0.9 + 1.2 * d, pitObs: d > 0.4 ? d : 0,
-      plat: 1.2, lights: tau < 6 ? 2.5 : 0.9, combo: d > 0.55 ? 1.2 * d : 0,
+      plat: plats.length ? 1.2 : 0, lights: tau < 6 ? 2.5 : 0.9, combo: d > 0.55 ? 1.2 * d : 0,
       triple: d > 0.3 ? 0.4 + 0.8 * d : 0, steps: d > 0.35 ? 0.3 + 0.6 * d : 0,
       tower: d > 0.3 && running ? 0.15 + 0.4 * d : 0, widePit: d > 0.4 && running ? 0.1 + 0.35 * d : 0, crown: d > 0.25 ? 0.5 : 0,
     };
-    if (G.lastPattern === 'plat') weights.plat = 0.2;
+    if (G.lastPattern === 'plat') weights.plat = Math.min(weights.plat, 0.2);
     if (G.lastPattern === 'tower' || G.lastPattern === 'widePit') { weights.tower = 0; weights.widePit = 0; }
     if (G.attract) { weights.combo = 0; weights.tall = 0.4; weights.widePit = 0; }
     const kind = r.weighted(weights);
@@ -422,8 +425,7 @@
       len = w;
       if (kind === 'pitObs') { const gap = J * U.lerp(1.1, 0.9, dn); const o = addObs(pickObs(r), x + w + gap); len += gap + o.w; }
     } else if (kind === 'plat') {
-      const types = IZ.ERAS[G.story.eraIdx].plat;
-      const t = r.pick(types);
+      const t = r.pick(plats);
       const pl = addPlat(t, x);
       len = pl.w;
       if (r() < 0.5) for (let i = 0; i < 4; i++) addLight(x + 40 + i * (pl.w - 80) / 3, -pl.h - 44);
