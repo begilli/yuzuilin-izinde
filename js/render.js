@@ -508,8 +508,10 @@
       if (!nx || s.x1 > vis1 || nx.x0 < vis0) return;
       const x0 = X(s.x1) - 1, x1 = X(nx.x0) + 1;
       const deep = U.mix([6, 5, 5], a.fog, 0.1);
+      // karanlıkta (gece, tutulma) sis de zemin kadar koyudur: ağızdaki pus ay ışığıyla açılır
+      const pus = U.mix(U.mix(deep, a.fog, 0.35), a.sun, 0.2 * a.darkness);
       const g = ctx.createLinearGradient(0, gy - 30 * k, 0, gy + 220 * k);
-      g.addColorStop(0, U.rgba(U.mix(deep, a.fog, 0.35), 1)); g.addColorStop(0.35, U.rgba(U.mix(deep, a.fog, 0.12), 1)); g.addColorStop(1, U.rgba(deep, 1));
+      g.addColorStop(0, U.rgba(pus, 1)); g.addColorStop(0.35, U.rgba(U.mix(pus, deep, 0.66), 1)); g.addColorStop(1, U.rgba(deep, 1));
       ctx.fillStyle = g; ctx.fillRect(x0, gy - 2, x1 - x0, R.H - gy + 2 + 40 * k);
       ctx.fillStyle = sil;
     });
@@ -538,6 +540,14 @@
       ctx.fillRect(X(x0), gy - 1.2 * k, (x1 - x0) * k, 1.1 * k);
     });
     ctx.globalAlpha = 1;
+    // çukurun iki dudağında engellerdeki gibi kenar ışığı: uçurum her atmosferde seçilsin
+    G.segs.forEach((s, i) => {
+      const nx = G.segs[i + 1];
+      if (!nx || s.x1 > vis1 || nx.x0 < vis0) return;
+      const lip = ctx.createLinearGradient(0, gy, 0, gy + 64 * k), al = 0.1 + 0.5 * a.darkness;
+      lip.addColorStop(0, 'rgba(255,238,206,' + al.toFixed(3) + ')'); lip.addColorStop(1, 'rgba(255,238,206,0)');
+      ctx.fillStyle = lip; ctx.fillRect(X(s.x1) - 1.5 * k, gy - 2 * k, 2.4 * k, 66 * k); ctx.fillRect(X(nx.x0) - 0.9 * k, gy - 2 * k, 2.4 * k, 66 * k);
+    });
     ctx.fillStyle = sil;
 
     const dens = Math.min(k, 1.6);
