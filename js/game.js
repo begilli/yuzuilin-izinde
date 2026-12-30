@@ -477,9 +477,11 @@
       jumpLights(o.x + o.w / 2, 5, 'single', v);
       G.genX = o.x + o.w + v * 2.2;
     } else {
-      T.endX = x;
+      // eğitim bitene kadar yeni engel üretilmez: "Hazırsın" kartı ve ilk olay yazısı boş yolda okunur
+      // (normal üretimi eğitim biterken startStory başlatır)
+      if (T.endX === Infinity) T.endX = x;
       G.genX = x + v * 1.5;
-      T.done = true; // bundan sonrası normal üretim
+      return;
     }
     T.step++;
   }
@@ -524,7 +526,7 @@
       tutInfo('ready');
       G.emit('tutEnd');
       G.tut = null;
-      startStory(6);
+      startStory(11); // ilk olayın yazısı "Hazırsın" kartı kapandıktan sonra ekrana girsin
     }
   }
   G.skipTutorial = function () {
