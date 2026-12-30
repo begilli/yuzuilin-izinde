@@ -37,7 +37,7 @@ During earthquakes and days of mourning, your character slows down and bows thei
 Compare your longest journey with players everywhere through Google Play Games.
 
 ★ Free, no ads
-No ads, no in-app purchases, no personal data collection. Playable offline.
+No ads, no in-app purchases. The game itself collects no personal data; the leaderboard runs on Google Play Games. Playable offline.
 ```
 
 ## Release notes

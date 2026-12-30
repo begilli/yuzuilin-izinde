@@ -12,6 +12,9 @@ android/app/release/
 *.jks
 *.keystore
 android/keystore.properties
+*base64*.txt
+# (tek istisna: herkese açık deneme anahtarı; Play anahtarı değildir)
+!android/app/deneme.keystore
 
 # Sistem
 .DS_Store

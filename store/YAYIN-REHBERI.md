@@ -11,7 +11,7 @@ Bu rehber, oyunu Android uygulaması olarak Google Play'de yayınlamak ve Google
 **Paket adı:** `com.yuzyilinizinde.oyun`. Play'e ilk yüklemeden sonra **asla değiştirilemez**. Değiştirmek isterseniz ilk yüklemeden önce şu dört yerde aynı anda değiştirin:
 `capacitor.config.json` (appId), `android/app/build.gradle` (namespace ve applicationId), `android/app/src/main/res/values/strings.xml` (package_name ve custom_url_scheme) ve `android/app/src/main/java/com/yuzyilinizinde/oyun/` klasörünün yolu ile içindeki üç dosyanın ilk satırındaki `package`.
 
-**Ücret ve gelir:** Oyun ücretsiz, reklamsız ve uygulama içi satın almasız yayınlanır. Bağış sayfası (`bagis.html`) web sürümünde ana menüden açılır; Android uygulamasında bağlantı varsayılan olarak gizlidir (Play'in ödeme politikası uygulama içinden Play dışı ödeme sayfalarına yönlendirmeyi kısıtlar). Bağış sayfasının adresini mağaza açıklamasına ya da web sitenize koyabilirsiniz; veri güvenliği ve içerik beyanlarında bağışla ilgili bir şey beyan etmeniz gerekmez.
+**Ücret ve gelir:** Oyun ücretsiz, reklamsız ve uygulama içi satın almasız yayınlanır. Bağış sayfası (`bagis.html`), `js/bagis-ayar.js` doldurulunca web sürümünün ana menüsünden açılır; Android uygulamasında bağlantı varsayılan olarak gizlidir (Play'in ödeme politikası uygulama içinden Play dışı ödeme sayfalarına yönlendirmeyi kısıtlar). Bağış sayfasının adresini mağaza açıklamasına ya da web sitenize koyabilirsiniz; veri güvenliği ve içerik beyanlarında bağışla ilgili bir şey beyan etmeniz gerekmez.
 
 ---
 
@@ -48,7 +48,9 @@ GitHub deposunda **Settings → Secrets and variables → Actions → New reposi
 | `ANDROID_KEY_ALIAS` | `upload` |
 | `ANDROID_KEY_PASSWORD` | anahtar parolası (genellikle aynı parola) |
 
-`.jks` dosyasını ve `anahtar-base64.txt` dosyasını **depoya eklemeyin** (`.gitignore` bunları zaten dışlar).
+`.jks` dosyasını ve `anahtar-base64.txt` dosyasını **depoya eklemeyin**. `.gitignore` ikisini de dışlar, ama bu yalnızca git ile gönderirken korur: web arayüzünden (**Upload files**) ya da zip'in içinde yüklerseniz dosya depoya girer. Sırları ekledikten sonra `anahtar-base64.txt` dosyasını silin.
+
+Depodaki `android/app/deneme.keystore` bu anahtar **değildir**: herkese açık bir deneme anahtarıdır, yalnızca deneme APK'larını imzalar ve Play'e yüklenemez.
 
 ---
 
@@ -56,12 +58,14 @@ GitHub deposunda **Settings → Secrets and variables → Actions → New reposi
 
 ### 3.1 Depoyu ilk kez kurma (bilgisayar gerekmez)
 
-1. <https://github.com/new> adresinde boş bir depo açın (ör. `yuzyilin-izinde`; **Add a README file** kutusunu işaretleyin).
+1. <https://github.com/new> adresinde boş bir depo açın (ör. `yuzuilin-izinde`; **Add a README file** kutusunu işaretleyin).
 2. Depoda **Add file → Create new file**; dosya adına `.github/workflows/android.yml` yazın ve projedeki `.github/workflows/android.yml` dosyasının içeriğini yapıştırıp **Commit changes** deyin.
 3. **Add file → Upload files** ile projenin zip dosyasını (`yuzyilin-izinde.zip`) depo köküne yükleyip **Commit changes** deyin.
 4. **Actions** sekmesinde "Android paketi" işi kendiliğinden başlar: zip'i açar, dosyaları depoya işler (zip'i siler) ve derler. 5–10 dakika sürer.
 
-Zip'in içindeki `deploy.yml` (GitHub Pages yayını) `.github/eklenecek-is-akislari/` klasörüne konur; web sürümünü de yayınlamak isterseniz onu `.github/workflows/` içine taşıyın (Actions bu dosyaları kendi kendine yazamaz).
+Zip'in içindeki `deploy.yml` (GitHub Pages yayını) `.github/eklenecek-is-akislari/` klasörüne konur; web sürümünü de yayınlamak isterseniz onu `.github/workflows/` içine taşıyın (adımlar: `README.md`, “GitHub Pages’te yayınlama”). Actions bu klasöre kendi kendine yazamaz.
+
+**Yeni sürümün zip'ini yüklerken:** Zip, `.github/workflows/` içindeki dosyaları güncellemez. Zip'teki sürüm farklıysa iş sayfasında bir uyarı görünür ve yeni dosya `.github/eklenecek-is-akislari/` klasörüne konur; içeriğini kopyalayıp `.github/workflows/` içindeki aynı adlı dosyaya yapıştırın. Zip'ten çıkarılmış dosyalar da depodan silinmez.
 
 ### 3.2 Her derleme
 
@@ -69,8 +73,8 @@ Zip'in içindeki `deploy.yml` (GitHub Pages yayını) `.github/eklenecek-is-akis
 2. İş bitince depodaki **Releases** sayfasında en üstteki kayıtta dosyalar görünür; telefondan doğrudan indirip kurabilirsiniz (aynı dosyalar iş sayfasının altındaki **Artifacts** bölümünde de bulunur):
    - `...-release.aab` → Google Play'e yüklenecek dosya
    - `...-release.apk` → telefonunuza doğrudan kurup deneyebileceğiniz imzalı paket
-   - `...-debug.apk` → imza sırları (adım 2) henüz eklenmemişse üretilen deneme paketi; oynamak için yeterlidir, Play'e yüklenemez
-3. Sürüm numaraları kendiliğinden artar (versionCode = 100 + iş numarası). Sürüm adı `package.json` içindeki `version` alanından gelir; yeni sürümde orayı değiştirin (ör. `1.0.1`) ya da `v1.0.1` etiketi gönderin; etiketler kalıcı bir Release oluşturur, diğer derlemeler "ön sürüm" olarak işaretlenir.
+   - `...-debug.apk` → imza sırları (adım 2) henüz eklenmemişse üretilen deneme paketi; oynamak için yeterlidir, Play'e yüklenemez. Hepsi aynı deneme anahtarıyla imzalanır; yenisi eskisinin üstüne kurulur (1.0.0 deneme paketi bir kez kaldırılmalı)
+3. Sürüm numaraları kendiliğinden artar (versionCode = 100 + iş numarası). Sürüm adı `package.json` içindeki `version` alanından gelir; yeni sürümde orayı değiştirin (ör. `1.1.1`) ya da `v1.1.1` etiketi gönderin; etiketler kalıcı bir Release oluşturur, diğer derlemeler "ön sürüm" olarak işaretlenir.
 
 ---
 
@@ -141,7 +145,7 @@ Kaydedip **Android paketi** işini yeniden çalıştırın. (Kimlikler girilmede
 
 | Başlık | Yanıt |
 |---|---|
-| Gizlilik politikası | `https://KULLANICI-ADINIZ.github.io/DEPO-ADI/privacy.html` (önce `privacy.html` içindeki `BURAYA-E-POSTA-ADRESINIZ` yerine e-postanızı yazın) |
+| Gizlilik politikası | `https://KULLANICI-ADINIZ.github.io/yuzuilin-izinde/privacy.html` (önce `privacy.html` içindeki `BURAYA-E-POSTA-ADRESINIZ` yerine e-postanızı yazın) |
 | Uygulama erişimi | Tüm işlevler özel erişim gerektirmeden kullanılabilir |
 | Reklamlar | Hayır, uygulamamda reklam yok |
 | Reklam kimliği | Hayır (izin bildirimden kaldırıldı) |
@@ -191,4 +195,6 @@ Bu yanıtların doğruluğundan geliştirici sorumludur; Google'ın sayfası de�
 - **Liderlik düğmesi görünmüyor:** `games-ids.xml` içindeki proje kimliği boş ya da hatalı; yalnızca rakamlardan oluşmalı.
 - **"Giriş yapılamadı":** SHA-1 parmak izi (5.2) ya da paket adı yanlış; hesap test kullanıcısı değil (5.5); uygulama Play dışından kurulmuş ve yükleme anahtarı kimlik bilgisi eklenmemiş.
 - **Skor görünmüyor:** Liderlik tablosu kimliği hatalı ya da tablo henüz yayınlanmamış; Play Games'in skorları göstermesi birkaç dakika sürebilir.
+- **“Android SDK kur” adımında `Failed to find package 'tools'`:** `.github/workflows/android.yml` eski. `setup-android@v3` satırını `setup-android@v4` yapın; zip yüklemek bu dosyayı güncellemez (3.1).
+- **Yeni APK “uygulama yüklenmedi” diyor:** Telefondaki paket başka anahtarla imzalı (1.0.0 deneme paketi ya da imzalı sürüm). Eskisini kaldırıp yeniden kurun; oyundaki rekor ve açılan dönemler silinebilir.
 - **Derleme hatası:** Actions sayfasındaki günlüğün sonundaki hata satırını kontrol edin; çoğunlukla eksik bir sır (adım 2) ya da hatalı biçimlenmiş bir XML (5.4) sebeptir.
