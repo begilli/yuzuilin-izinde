@@ -147,13 +147,16 @@
   // o anki tepe değerine çıkar; bir sonraki olayda yine mola. Tepe değeri koşu boyunca yavaşça artar.
   G.CALM_PRE = 4.2; G.CALM_POST = 4.2; G.RAMP_SEC = 35;
   G.peakDifficulty = function () { return 0.22 + 0.63 * (1 - Math.exp(-G.runT / 1500)); };
-  G.segTime = function (x) { return Math.max(0, (x - G.segStartX) / Math.max(200, G.speed)); };
+  G.segTime = function (x) { return Math.max(0, (x - G.segStartX) / Math.max(200, G.genSpeed())); };
   G.difficultyAt = function (x) { return G.peakDifficulty() * (0.25 + 0.75 * U.smoothstep(0, G.RAMP_SEC, G.segTime(x))); };
   G.difficulty = function () { return G.difficultyAt(G.genX); };
   function calmFor(F, T) {
     const L = G.viewW * G.lead(), v = T === undefined ? G.speed : G.baseSpeed(T);
     return [F - G.CALM_PRE * v + L, F + G.CALM_POST * v + L];
   }
+  // Parkur ekranın ötesinde üretilir: yas yürüyüşünün ya da can kaybının GEÇİCİ yavaşlaması mesafelere
+  // yansımasın (oyuncu oraya yine tam hızla varır)
+  G.genSpeed = function () { return Math.max(G.speed, G.baseSpeed(G.runT)); };
   // [x0, x1] aralığıyla kesişen ilk mola bölgesi (oyuncu x'i cinsinden)
   function calmZoneAt(x0, x1) {
     let best = null;
@@ -181,7 +184,7 @@
         break;
       }
     }
-    G.genX = end + 0.4 * G.speed;
+    G.genX = end + 0.4 * G.genSpeed();
   }
   // olayın tetiklenmesi (ses, atmosfer): yazı ortaya yaklaşmadan biraz önce
   G.eventLead = function () { return 2.4 * G.speed; };
@@ -222,7 +225,7 @@
   }
   // Engelin üzerinden geçerken havada kalınması gereken süre (sn): uzun engeller yalnızca hız
   // yeterince yüksekken çıkar (yürürken ya da yavaşlamışken kısa bir zıplama yetmezdi).
-  function obsSpan(type) { const d = A.OBS[type]; return (d.hit[1] - d.hit[0] - 2 * OBS_TRIM + OBS_W) / Math.max(120, G.speed); }
+  function obsSpan(type) { const d = A.OBS[type]; return (d.hit[1] - d.hit[0] - 2 * OBS_TRIM + OBS_W) / Math.max(120, G.genSpeed()); }
   // platformun üstüne konacak küçük, döneme uygun bir engel
   function pickSmall(r) {
     const w = eraObsWeights();
@@ -309,8 +312,10 @@
     if (kind === 'stairs') { for (let i = 0; i < 5; i++) L(i * 40, -46 - i * 30); for (let i = 1; i < 5; i++) L(160 + i * 40, -166 + i * 30); return 320; }
     if (kind === 'crown') {
       // çift zıplama ödülü: yayın yalnızca tepesi (tek zıplamanın ulaşamadığı yükseklik)
-      const T = airTime('double'), ta = apexTime('double'), x0 = -v * ta;
-      for (let i = 0; i < 9; i++) { const t = U.lerp(0.1, T - 0.1, i / 8); const h = feetHeight(t, 'double'); if (h > 150) L(x0 + v * t + v * ta, -(h + 44)); }
+      // (tek zıplamanın eriştiği en yüksek ışık: 164 + 78 + 36 = 278 birim → ayak yolu 234'ün üstünde olmalı)
+      const top = [];
+      for (let t = 0; t < airTime('double'); t += 0.005) if (feetHeight(t, 'double') > 240) top.push(t);
+      for (let i = 0; i < 6; i++) { const t = U.lerp(top[0], top[top.length - 1], i / 5); L(v * t, -(feetHeight(t, 'double') + 44)); }
       return 0;
     }
     for (let i = 0; i < 6; i++) L(i * 46, -40 - Math.sin((i / 5) * Math.PI) * 36);
@@ -326,21 +331,21 @@
   const rngGen = U.rng(Date.now() & 0xffff);
   G.spawnPattern = function () {
     if (G.tut && !G.tut.done) { tutSpawn(); return; }
-    const x0 = G.genX;
+    const x0 = G.genX, v = G.genSpeed();
     // okuma molası: bölgenin içindeysek bölgenin sonuna atla
     let z = calmZoneAt(x0, x0 + 1);
     if (z) { G.genX = z[1]; G.segStartX = Math.max(G.segStartX, z[1]); return; }
-    if (G.noObstacles) { G.genX = x0 + 0.8 * G.speed; return; }
+    if (G.noObstacles) { G.genX = x0 + 0.8 * v; return; }
     const nO = G.obs.length, nP = G.plats.length, nL = G.lights.length, nS = G.segs.length, lastX1 = G.segs[nS - 1].x1;
     makePattern();
     // desen bir mola bölgesine taşıyorsa geri al, üretimi bölgenin sonundan sürdür
-    z = calmZoneAt(x0, Math.max(G.genX - 0.5 * G.speed, x0 + 1));
+    z = calmZoneAt(x0, Math.max(G.genX - 0.5 * v, x0 + 1));
     if (z) {
       G.obs.length = nO; G.plats.length = nP; G.lights.length = nL; G.segs.length = nS; G.segs[nS - 1].x1 = lastX1;
       // yer varsa moladan önce tek, basit bir engel kalsın (uzun boşluk olmasın)
-      if (z[0] - x0 > 1.8 * G.speed) {
+      if (z[0] - x0 > 1.8 * v) {
         const o = addObs(pickObs(rngGen), x0);
-        if (o.x + o.w + 0.7 * G.speed > z[0]) G.obs.length = nO;
+        if (o.x + o.w + 0.7 * v > z[0]) G.obs.length = nO;
       }
       G.genX = z[1]; G.segStartX = Math.max(G.segStartX, z[1]);
     }
@@ -349,7 +354,7 @@
     const r = rngGen;
     const d = G.difficulty();
     const dn = d / 0.85;
-    const v = G.speed;
+    const v = G.genSpeed();
     const J = 0.69 * v;
     let x = G.genX;
     const tau = G.segTime(x);
@@ -977,8 +982,10 @@
         const s = G.segAfter(p.x - 30);
         p.x = Math.max(p.x, s.x0 + 50);
         p.y = -240; p.vy = 0; p.ground = false; p.jumps = 1;
-        G.obs.forEach((o) => { if (o.x > p.x - 120 && o.x < p.x + 520 && !o.tut) o.alive = false; });
-        G.plats = G.plats.filter((pl) => !(pl.x + pl.w > p.x - 100 && pl.x < p.x + 520));
+        const near = (q) => q.x + q.w > p.x - 100 && q.x < p.x + 520;
+        // kaldırılan platformun üstündeki engel de kalkar (yoksa havada asılı kalıyordu)
+        G.obs.forEach((o) => { if (((o.x > p.x - 120 && o.x < p.x + 520) || (o.y < 0 && G.plats.some((q) => near(q) && o.x >= q.x && o.x < q.x + q.w))) && !o.tut) o.alive = false; });
+        G.plats = G.plats.filter((pl) => !near(pl));
         G.fx.flash = 0.6;
         G.emit('respawn');
       } else if (died) {

@@ -789,9 +789,9 @@
     const bottom = y + (o.bottom || 400);
     ctx.beginPath();
     ctx.moveTo(x0, bottom);
-    ctx.lineTo(x0, y - (peaks[0] ? peaks[0][1] * 0.3 : 0));
+    ctx.lineTo(x0, y - 20);
     let px = x0, py = y;
-    const pts = [[x0, y - 20]].concat(peaks.map((p) => [p[0], y - p[1]])).concat([[x1, y - 30]]);
+    const pts = [[x0, y - 20]].concat(peaks.map((p) => [p[0], y - p[1]])).concat([[x1, y - 20]]);
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
       const seg = 14;
