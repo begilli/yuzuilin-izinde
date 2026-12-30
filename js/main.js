@@ -7,53 +7,71 @@
   const IZ = window.IZ, U = IZ.U, G = IZ.G, R = IZ.R, UI = IZ.UI, AU = IZ.Audio;
   const params = U.params;
   // Test sürümü: engelsiz, hızlandırılabilir, olaylar arası atlanabilir (js/debug.js)
-  const DEBUG = (IZ.DEBUG_MODE = !!(window.IZ_DEBUG_BUILD || params.debug));
+  const DEBUG = (IZ.DEBUG_MODE = !!(window.IZ_DEBUG_BUILD || U.flag('debug')));
 
   const canvas = document.getElementById('game');
-  R.q = params.q ? U.clamp(parseFloat(params.q), 0.5, 1) : U.store.get('quality', 1);
+  // görüntü kalitesi her açılışta tam başlar; yavaş cihazda koşarken düşer (watchPerf). ?q=0.7 elle sabitler.
+  const fixedQ = parseFloat(params.q);
+  R.q = isNaN(fixedQ) ? 1 : U.clamp(fixedQ, 0.5, 1);
   R.init(canvas);
-  IZ.debugAuto = !!params.auto;
+  IZ.debugAuto = U.flag('auto');
 
   function startEventFor(eraIdx) { return params.ev !== undefined ? U.clamp(parseInt(params.ev, 10) || 0, 0, IZ.EVENTS.length - 1) : IZ.eraFirstEvent(eraIdx); }
 
+  // Oyuncu burada değil mi? (pencere odağı ya da uygulama arka planda) Koşu tam o sırada başlarsa duraklatılmış başlar.
+  let away = false;
+
   function enterMenu() {
+    // duraklatıp menüye dönen oyuncunun koşusu da sayılır (rekor ve liderlik tablosu)
+    if (G.mode === 'pause' || G.mode === 'play') { UI.commitBest(G); G.emit('quit'); }
+    qualityBack();
     G.reset({ attract: true, gender: UI.state.gender, startEvent: IZ.eraFirstEvent(UI.state.era) });
     R.snapAtm();
     UI.show('menu');
     UI.resetHud();
     AU.stop();
+    if (!document.hidden && !away) AU.resume(); // duraklatmadan gelindiyse ses askıda kalmasın
   }
 
   // İlk oyunda (ya da menüden istenirse) başlangıç eğitimi
   function startRun(o) {
     o = o || {};
-    const tutorial = DEBUG ? false : o.tutorial !== undefined ? o.tutorial : (!!params.tut || !U.store.get('tutorialDone', false));
+    const tutorial = DEBUG ? false : o.tutorial !== undefined ? o.tutorial : (U.flag('tut') || (params.tut !== '0' && params.ev === undefined && !U.store.get('tutorialDone', false)));
     const startEvent = o.startEvent !== undefined ? o.startEvent : startEventFor(UI.state.era);
     UI.fade(o.instant ? 1 : 260, () => {
-      G.reset({ gender: UI.state.gender, startEvent: startEvent, god: !!params.god || DEBUG, tutorial: tutorial });
+      G.reset({ gender: UI.state.gender, startEvent: startEvent, god: U.flag('god') || DEBUG, tutorial: tutorial });
       R.snapAtm();
+      qualityBack();
+      perfReset();
       G.buildAll(R.tabDens);
       UI.resetHud();
       UI.show('play');
       if (G.tut) UI.tutorialStart();
+      releaseAll();
       AU.init();
+      AU.resume();
       AU.setMood(G.story.eraIdx, (IZ.EVENTS[G.story.startIdx].m) || 'day', 0.4);
       AU.start();
       lastStepPhase = null;
+      if (document.hidden || away) pause();
     });
   }
 
   function pause() {
     if (G.mode !== 'play') return;
     G.mode = 'pause';
+    UI.commitBest(G); // uygulama duraklatılmışken kapatılabilir
+    qualityBack();
+    perfReset();
     UI.showPause(G);
     UI.show('pause');
     AU.suspend();
-    setTimeout(() => { const b = document.getElementById('btnResume'); b && b.focus({ preventScroll: true }); }, 30);
+    setTimeout(() => { const b = document.getElementById('btnResume'); if (b && G.mode === 'pause') b.focus({ preventScroll: true }); }, 30);
   }
   function resume() {
     if (G.mode !== 'pause') return;
     G.mode = 'play';
+    releaseAll();
     UI.show('play');
     AU.resume();
     last = performance.now();
@@ -111,32 +129,43 @@
   window.addEventListener('keydown', (e) => {
     if (JUMP_KEYS[e.code]) {
       if (G.mode === 'play') { e.preventDefault(); if (!e.repeat) G.press(); }
+      // basılı tutulan tuşun tekrarı, o sırada açılan ekrandaki düğmeye basmasın
+      else if (e.repeat && e.code === 'Space') e.preventDefault();
       else if (G.mode === 'menu' && e.code === 'Space' && document.activeElement === document.body) { e.preventDefault(); AU.init(); startRun(); }
       return;
     }
     if (e.code === 'KeyP' || e.code === 'Escape') { if (G.mode === 'play') pause(); else if (G.mode === 'pause') resume(); }
     if (e.code === 'KeyM') { AU.init(); AU.setEnabled(!AU.enabled); UI.syncSound(); }
     // (preventDefault: odaktaki "Yeniden koş" düğmesi Enter ile ayrıca tıklanmasın, oyun iki kez başlamasın)
-    if (e.code === 'Enter' && G.mode === 'over') { e.preventDefault(); AU.init(); startRun({ tutorial: false }); }
+    // odak başka bir düğmedeyse (Menü, Liderlik tablosu) Enter o düğmenindir
+    if (e.code === 'Enter' && G.mode === 'over') {
+      const a = document.activeElement;
+      if (a && a.tagName === 'BUTTON' && a.id !== 'btnRetry' && !e.repeat) return;
+      e.preventDefault();
+      if (!e.repeat && !UI.overLock) { AU.init(); startRun({ tutorial: false }); }
+    }
   });
   window.addEventListener('keyup', (e) => { if (JUMP_KEYS[e.code]) G.release(); });
 
   const touchLayer = document.getElementById('touch');
-  let activePointers = 0;
+  // ekranda basılı parmaklar: dokunmatikte her parmak için hem 'up' hem 'leave' gelir, sayaç tutulmaz
+  const fingers = new Set();
+  function releaseAll() { fingers.clear(); G.release(); }
   touchLayer.addEventListener('pointerdown', (e) => {
     if (G.mode !== 'play') return;
     e.preventDefault();
-    activePointers++;
+    fingers.add(e.pointerId);
     AU.resume();
     G.press();
   });
-  const up = (e) => { activePointers = Math.max(0, activePointers - 1); if (!activePointers) G.release(); };
+  const up = (e) => { if (fingers.delete(e.pointerId) && !fingers.size) G.release(); };
   touchLayer.addEventListener('pointerup', up);
   touchLayer.addEventListener('pointercancel', up);
   touchLayer.addEventListener('pointerleave', up);
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'play') pause(); AU.suspend(); } else if (G.mode !== 'pause') AU.resume(); });
-  window.addEventListener('blur', () => { if (G.mode === 'play') pause(); });
+  window.addEventListener('blur', () => { away = true; if (G.mode === 'play') pause(); });
+  ['focus', 'pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, () => { away = false; }, true));
 
   let rzT = null;
   window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { R.resize(); checkRotate(); }, 120); });
@@ -147,19 +176,40 @@
   checkRotate();
 
   // ------------------------------------------------------------- performans izleme
-  const perf = { acc: 0, n: 0, slowFor: 0, lowered: 0 };
+  // Kareler uzun süre yavaşsa çözünürlük basamak basamak düşürülür. En alta inmek bile kare süresini
+  // belirgin (≥ %10) iyileştirmediyse sorun çizim değildir (ör. 30 Hz'e sınırlı ekran): başlangıçtaki kaliteye
+  // dönülür ve bu oturumda bir daha denenmez. Dönüş önbelleği yeniler (kısa bir takılma); bu yüzden
+  // önün boş olduğu bir anı, duraklatmayı ya da yeni koşuyu bekler. Hiçbir şey kaydedilmez.
+  const perf = { acc: 0, n: 0, slowFor: 0, skip: 0, ref: null, back: 0, passed: false, off: DEBUG || !isNaN(fixedQ) };
+  function perfReset() { perf.acc = 0; perf.n = 0; perf.slowFor = 0; }
+  function setQuality(q) { R.q = q; R.resize(); }
+  function qualityBack() { if (perf.back) { const q = perf.back; perf.back = 0; setQuality(q); } }
+  // yerde koşuyor ve önündeki 1,2 saniyelik yolda engel, platform ya da çukur yok
+  function clearAhead() {
+    const p = G.player, a = p.x - 60, b = p.x + 1.2 * G.speed, on = (o) => o.alive && o.x < b && o.x + o.w > a;
+    return p.ground && p.y === 0 && !G.obs.some(on) && !G.plats.some(on) && G.segAfter(p.x).x1 > b;
+  }
   function watchPerf(dtRaw) {
-    if (G.mode !== 'play' || params.q) return;
+    if (G.mode !== 'play') return;
+    if (perf.back && clearAhead()) qualityBack();
+    if (perf.off || perf.back || dtRaw > 0.25) return; // tek seferlik takılma (sahne kurma, sekme dönüşü) sayılmaz
     perf.acc += dtRaw; perf.n++;
     if (perf.acc > 2) {
       const avg = perf.acc / perf.n;
       perf.acc = 0; perf.n = 0;
-      if (avg > 0.024) perf.slowFor++; else perf.slowFor = 0;
-      if (perf.slowFor >= 2 && R.q > 0.62 && perf.lowered < 3) {
-        R.q = Math.max(0.6, R.q - 0.14); perf.lowered++; perf.slowFor = 0;
-        U.store.set('quality', R.q);
-        R.resize();
+      if (perf.skip) { perf.skip--; return; } // düşürdükten sonra önbelleğin yenilendiği ilk ölçüm
+      if (perf.ref && avg < perf.ref.avg * 0.9) {
+        // düşürmek işe yaradı; ama süre yarıdan da aza indiyse bunu bir basamak yapamaz: yavaşlık geçiciymiş
+        if (avg < perf.ref.avg * 0.45 && !perf.passed) { perf.passed = true; perf.back = perf.ref.q; }
+        perf.ref = null; perf.slowFor = 0;
       }
+      if (avg > 0.024) perf.slowFor++; else perf.slowFor = 0;
+      if (perf.slowFor < (perf.ref ? 2 : 3)) return; // ilk düşüş için en az 6 sn yavaşlık
+      if (R.q > 0.62) {
+        if (!perf.ref) perf.ref = { q: R.q, avg: avg };
+        perf.skip = 1;
+        setQuality(Math.max(0.6, R.q - 0.14));
+      } else { perf.off = true; if (perf.ref) perf.back = perf.ref.q; }
     }
   }
 
@@ -180,6 +230,7 @@
   let last = performance.now();
   let lastStepPhase = null;
   function frame(now) {
+    requestAnimationFrame(frame); // başta: tek karelik bir hata oyunu kalıcı dondurmasın
     const dtRaw = Math.max(0, (now - last) / 1000);
     last = now;
     const dt = Math.min(dtRaw, 1 / 20);
@@ -200,7 +251,7 @@
       const a = R.atm || {};
       AU.update(dt, { speed: G.mode === 'play' ? G.speed : 0, rain: a.rain || 0 });
       // ayak sesleri
-      if (G.mode === 'play' && G.player.ground && G.player.alive && mul <= 2) {
+      if (G.mode === 'play' && G.player.ground && G.player.alive && !(G.tut && G.tut.wait) && mul <= 2) {
         // adım sesi topuğun yere değdiği anda (iki ayak için evre π/2 + kπ)
         const ph = Math.floor((G.char.phase - Math.PI / 2) / Math.PI);
         if (lastStepPhase !== null && ph !== lastStepPhase) AU.step(ph % 2);
@@ -208,7 +259,6 @@
       }
     }
     watchPerf(dtRaw);
-    requestAnimationFrame(frame);
   }
 
   // ------------------------------------------------------------- hata ayıklama / test
@@ -223,10 +273,10 @@
   IZ.WT.watchFonts(() => R.clearText());
 
   // test sürümü ve diğer modüller için
-  IZ.App = { startRun: startRun, enterMenu: enterMenu, pause: pause, resume: resume, DEBUG: DEBUG };
+  IZ.App = { setAway: (v) => { away = v; }, startRun: startRun, enterMenu: enterMenu, pause: pause, resume: resume, DEBUG: DEBUG };
 
   enterMenu();
-  if (params.start || params.ev !== undefined) { setTimeout(() => { AU.init(); startRun(); }, 60); }
+  if (U.flag('start') || params.ev !== undefined) { setTimeout(() => { AU.init(); startRun(); }, 60); }
   requestAnimationFrame((t) => { last = t; frame(t); });
   document.body.classList.add('ready');
 })();

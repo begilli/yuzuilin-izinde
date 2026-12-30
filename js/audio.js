@@ -26,7 +26,7 @@
   AU.ready = false;
 
   AU.init = function () {
-    if (AU.ready) { AU.resume(); return; }
+    if (AU.ready) { if (!AU.paused) AU.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try { AU.ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { try { AU.ctx = new AC(); } catch (e2) { return; } }
@@ -72,14 +72,17 @@
       o.start();
       AU.drone.push({ o: o, g: g });
     }
-    AU.plucks = {};
+    AU.plucks = {}; AU.pluckKeys = [];
     AU.seq = { next: 0, beat: 0, deg: 0, makam: 'hicaz', tonic: 293.66, tempo: 88, phrase: 0, intensity: 0.4, active: false, lastLight: 0, lightDeg: 0 };
     AU.ready = true;
-    AU.resume();
+    if (AU.paused) AU.suspend(); else AU.resume();
   };
 
-  AU.resume = function () { if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); };
-  AU.suspend = function () { if (AU.ctx && AU.ctx.state === 'running') AU.ctx.suspend().catch(() => {}); };
+  // İstenen durum AU.paused bayrağında tutulur: ses düğmesi (AU.init) duraklatılmış oyunun sesini açmasın,
+  // tarayıcı bir önceki isteği henüz bitirmemişken gelen istek de kaybolmasın.
+  AU.paused = false;
+  AU.resume = function () { const was = AU.paused; AU.paused = false; if (AU.ctx && (was || AU.ctx.state !== 'running')) AU.ctx.resume().catch(() => {}); };
+  AU.suspend = function () { AU.paused = true; if (AU.ctx) AU.ctx.suspend().catch(() => {}); };
   AU.setEnabled = function (on) {
     AU.enabled = on; U.store.set('sound', on);
     if (AU.ready) AU.master.gain.setTargetAtTime(on ? 0.9 : 0, AU.ctx.currentTime, 0.05);
@@ -96,9 +99,15 @@
   }
 
   // Karplus–Strong tel sesi
+  const PLUCK_MAX = 40;
   function pluckBuffer(freq) {
     const key = Math.round(freq * 10);
+    // en son kullanılan PLUCK_MAX tel saklanır (her biri ~0,4 MB)
+    const at = AU.pluckKeys.indexOf(key);
+    if (at >= 0) AU.pluckKeys.splice(at, 1);
+    AU.pluckKeys.push(key);
     if (AU.plucks[key]) return AU.plucks[key];
+    if (AU.pluckKeys.length > PLUCK_MAX) delete AU.plucks[AU.pluckKeys.shift()];
     const sr = AU.sr, len = Math.floor(sr * 2.2);
     const N = Math.max(2, Math.round(sr / freq));
     const b = AU.ctx.createBuffer(1, len, sr);
@@ -249,7 +258,7 @@
   }
 
   const now = () => AU.ctx.currentTime;
-  function ok() { return AU.ready && AU.enabled; }
+  function ok() { return AU.ready && AU.enabled && !AU.paused; }
 
   AU.jump = function (n) {
     if (!ok()) return;
