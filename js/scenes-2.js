@@ -73,8 +73,9 @@
       for (let i = 0; i < 8; i++) S.ctx.fillRect(80 + i * 180, -60, 16, 60);
       // reklam panosu
       S.tone(2); S.ctx.fillRect(660, -260, 6, 190); S.ctx.fillRect(560, -300, 210, 90);
-      P.lightRect(S.em, 566, -294, 198, 78, '#ffd7a8', 0.5);
-      P.text(S.em, 'İHRACAT', 665, -246, 30, { color: 'rgba(255,90,70,0.95)', weight: '800', spacing: 3 });
+      S.ctx.save(); S.ctx.fillStyle = '#8c7d66'; S.ctx.fillRect(566, -294, 198, 78); S.ctx.restore();
+      P.lightRect(S.em, 566, -294, 198, 78, '#ffd7a8', 0.28);
+      P.text(S.ctx, 'İHRACAT', 665, -245, 30, { color: '#3d100c', weight: '800', spacing: 3, maxW: 176 });
       S.anim(function (c, t) {
         for (let i = 0; i < 12; i++) {
           const u = ((t * 0.18 + i / 12) % 1);
@@ -100,8 +101,10 @@
       const peaks = [[200, 160], [520, 230], [820, 170], [1100, 210]];
       P.mountains(S.ctx, 0, S.W, 4, peaks, rng, { sag: 0.25, jag: 12 });
       // karakol
-      S.tone(4);
       const kx = 520, ky = -226;
+      // karakolun altındaki kayalık düzlük (yapı zirvenin üstünde boşlukta durmasın)
+      S.ctx.beginPath(); S.ctx.moveTo(kx - 62, ky - 1); S.ctx.lineTo(kx + 64, ky - 1); S.ctx.lineTo(kx + 86, ky + 22); S.ctx.lineTo(kx + 122, ky + 60); S.ctx.lineTo(kx + 150, ky + 98); S.ctx.lineTo(kx + 215, ky + 142); S.ctx.lineTo(kx + 260, 4); S.ctx.lineTo(kx - 260, 4); S.ctx.lineTo(kx - 205, ky + 136); S.ctx.lineTo(kx - 140, ky + 92); S.ctx.lineTo(kx - 112, ky + 50); S.ctx.lineTo(kx - 84, ky + 26); S.ctx.closePath(); S.ctx.fill();
+      S.tone(4);
       S.ctx.fillRect(kx - 50, ky - 30, 100, 30);
       S.ctx.fillRect(kx + 30, ky - 90, 26, 60); S.ctx.fillRect(kx + 24, ky - 96, 38, 8);
       S.flag(kx - 30, ky - 100, 30, { base: ky - 30 });
@@ -300,7 +303,7 @@
       S.tone(4);
       for (let i = 0; i < 16; i++) { const g = rng() < 0.4 ? 'f' : 'm'; P.person(S.ctx, 500 + i * 24, 2, 46, { g: g, pose: rng.pick(['stand', 'stand2', 'mourn']), hat: rng.weighted(P.eraHats(S.year, g)), dir: -1 }); }
       const pts = p.trend === 'crash' ? [0.9, 0.86, 0.9, 0.84, 0.8, 0.82, 0.3, 0.22, 0.16, 0.12, 0.08] : [0.9, 0.88, 0.82, 0.84, 0.7, 0.6, 0.52, 0.4, 0.42, 0.3, 0.25];
-      P.chart(S.em, 640, -330, 380, 160, pts, '#ff5a4a');
+      P.chart(S.em, 640, -215, 380, 120, pts, '#ff5a4a');
       S.anim(function (c, t) {
         c.fillStyle = '#9c968a';
         for (let i = 0; i < 9; i++) {
@@ -502,7 +505,7 @@
       SC.istanbul(S, { towers: 4, water: false });
       S.layer('main'); S.ground(3);
       S.tone(3);
-      S.ctx.fillRect(300, -170, 8, 170); S.ctx.fillRect(900, -170, 8, 170);
+      S.ctx.fillRect(300, -200, 8, 200); S.ctx.fillRect(900, -200, 8, 200);
       P.banknote(S.ctx, 304, -270, 330, 150, '1.000.000', { paper: '#8f8778', ink: '#3b352b' });
       P.banknote(S.ctx, 904, -270, 330, 150, '1 YTL', { paper: '#a6a08f', ink: '#2e3a33' });
       P.text(S.ctx, 'TL', 420, -210, 22, { color: '#3b352b', weight: '800' });
@@ -529,7 +532,7 @@
         S.layer('main'); S.ground(3);
         S.tone(3);
         P.classical(S.ctx, S.em, 650, 0, 440, 240, { cols: 8, attic: true, lit: 0.45 }, rng);
-        S.flag(650, -360, 52, { base: -260 });
+        S.flag(650, -360, 52, { base: -238 });
         const muted = ['#6b6f78', '#7b6a5e', '#5f6f66', '#7a7466', '#6a6672', '#706a62'];
         for (let i = 0; i < 6; i++) { const x = i < 3 ? 120 + i * 80 : 1020 + (i - 3) * 80; S.flag(x, -230, 40, { base: 0, tex: P.plainFlagTexture(muted[i], i % 2 ? 'stripes' : null) }); }
         S.tone(4);
@@ -1102,7 +1105,7 @@
       S.tone(4);
       // kazan ve ateş
       S.ctx.beginPath(); S.ctx.moveTo(600, -60); S.ctx.quadraticCurveTo(650, 0, 700, -60); S.ctx.closePath(); S.ctx.fill();
-      S.ctx.fillRect(612, -14, 6, 14); S.ctx.fillRect(682, -14, 6, 14);
+      S.ctx.fillRect(612, -46, 6, 46); S.ctx.fillRect(682, -46, 6, 46);
       S.flame(650, -58, 70, 90);
       S.smoke(650, -150, { n: 10, size: 30, drift: 18, rise: 24, alpha: 0.4, color: 'rgba(70,64,58,' });
       for (let i = 0; i < 10; i++) P.person(S.ctx, 440 + i * 18, 0, 44, { pose: 'stand', hat: rng.pick(['scarf', 'none']), g: rng() < 0.4 ? 'f' : 'm', dir: 1 });
@@ -1142,12 +1145,12 @@
       S.tone(1);
       for (let i = 0; i < 9; i++) {
         const x = 500 + i * 90 + rng() * 30, h = U.lerp(160, 300, rng());
-        S.ctx.beginPath(); S.ctx.moveTo(x - 18, 6); S.ctx.quadraticCurveTo(x - 26, -h * 0.6, x, -h); S.ctx.quadraticCurveTo(x + 26, -h * 0.6, x + 18, 6); S.ctx.fill();
+        S.ctx.beginPath(); S.ctx.moveTo(x - 17, 46); S.ctx.lineTo(x - 18, 6); S.ctx.quadraticCurveTo(x - 26, -h * 0.6, x, -h); S.ctx.quadraticCurveTo(x + 26, -h * 0.6, x + 18, 6); S.ctx.lineTo(x + 17, 46); S.ctx.fill();
         for (let k = 0; k < 6; k++) P.glow(S.em, x + (rng() - 0.5) * 20, -h * U.lerp(0.2, 0.8, rng()), 8, '#d8f0ff', 0.6);
         for (let k = 0; k < 4; k++) { S.ctx.beginPath(); S.ctx.arc(x + (rng() - 0.5) * 30, -h * U.lerp(0.25, 0.85, rng()), U.lerp(5, 10, rng()), 0, TAU); S.ctx.fill(); }
       }
       const tb = [];
-      for (let i = 0; i < 6; i++) { const x = 40 + i * 70, y = -60 - Math.sin(i) * 20; P.windTurbineBase(S.ctx, x, y + 60, 160); tb.push([x, y + 60 - 164]); }
+      for (let i = 0; i < 6; i++) { const x = 40 + i * 70, y = -60 - Math.sin(i) * 20; P.windTurbineBase(S.ctx, x, y + 60, 160); S.ctx.fillRect(x - 4, y + 59, 8, 46 - (y + 59)); tb.push([x, y + 60 - 164]); }
       S.anim(function (c, t) { c.fillStyle = P.TONE[1]; tb.forEach((p, i) => P.windTurbineBlades(c, p[0], p[1], 160, t * 0.9 + i * 0.7)); });
       S.layer('main'); S.ground(3);
       S.tone(3);
@@ -1592,8 +1595,8 @@
       // skor tabelası
       S.ctx.fillRect(900, -300, 240, 110);
       P.lightRect(S.em, 908, -292, 224, 94, '#101418', 0.4);
-      P.text(S.em, 'SİLKME', 1020, -262, 18, { color: 'rgba(255,214,140,0.95)', weight: '700', font: 'ui-monospace, Menlo, monospace', spacing: 3 });
-      P.text(S.em, '190', 1020, -212, 46, { color: 'rgba(255,90,60,0.98)', weight: '800', font: 'ui-monospace, Menlo, monospace' });
+      P.text(S.ctx, 'SİLKME', 1022, -262, 25, { color: '#ffd68c', weight: '700', font: 'ui-monospace, Menlo, monospace', spacing: 5, maxW: 190 });
+      P.text(S.em, '190', 1020, -208, 46, { color: 'rgba(255,90,60,0.98)', weight: '800', font: 'ui-monospace, Menlo, monospace' });
       S.layer('main'); S.ground(3);
       S.tone(3);
       // platform
@@ -1686,7 +1689,7 @@
       S.tone(2); for (let i = 0; i < 6; i++) P.poplar(S.ctx, U.lerp(20, 1280, rng()), 2, U.lerp(150, 220, rng()), rng);
       S.tone(3);
       let b;
-      if (v === 1921) b = P.tbmm1920(S.ctx, S.em, 760, 0, 200, rng, { lit: 0.7 });
+      if (v < 1925) b = P.tbmm1920(S.ctx, S.em, 760, 0, 200, rng, { lit: 0.7 });
       else b = P.tbmm2(S.ctx, S.em, 760, 0, 180, rng);
       S.flag(b.poleX, b.poleY - 70, 46, { base: b.poleY, poleTone: 3 });
       if (v === 1937) {

@@ -322,7 +322,7 @@
       P.building(S.ctx, S.em, 820, 0, 210, 130, { roof: 'mansard', floors: 4, cols: 8, lit: 0.3 }, rng);
       S.tone(3);
       const top = P.classical(S.ctx, S.em, 575, 0, 260, 230, { cols: 8, domeTop: true, attic: true, lit: 0.4 }, rng);
-      S.flag(470, -300, 34, { base: -200 });
+      S.flag(470, -300, 34, { base: -186 });
       SC.trees(S, 20, 260, 4, ['broad'], 120, 180);
       SC.trees(S, 950, 1180, 4, ['broad', 'cypress'], 120, 190);
       S.tone(4);
@@ -364,11 +364,11 @@
       // tepe ve toplar
       S.ctx.beginPath(); S.ctx.moveTo(0, 4); S.ctx.quadraticCurveTo(120, -70, 260, 4); S.ctx.fill();
       S.tone(4);
-      P.cannon(S.ctx, 90, -48, 1.6, {}); P.cannon(S.ctx, 170, -42, 1.6, {});
+      P.cannon(S.ctx, 90, -28, 1.6, {}); P.cannon(S.ctx, 170, -27, 1.6, {});
       S.anim(function (c, t) {
         for (let k = 0; k < 2; k++) {
           const u = ((t * 0.55 + k * 0.5) % 1);
-          const x = [135, 210][k], y = [-78, -70][k];
+          const x = [135, 210][k], y = [-58, -55][k];
           if (u < 0.08) P.glowRaw(c, x, y, 40, 'rgba(255,220,150,', (0.08 - u) * 10);
           for (let i = 0; i < 4; i++) { const v = (u + i * 0.25) % 1; c.fillStyle = 'rgba(200,196,186,' + (0.35 * (1 - v)).toFixed(3) + ')'; c.beginPath(); c.arc(x + v * 40, y - v * 50, 8 + v * 26, 0, TAU); c.fill(); }
         }
@@ -454,12 +454,12 @@
       const rng = S.rng;
       S.tone(2); SC.trees(S, 30, 1170, 7, ['broad'], 200, 280);
       S.tone(4);
-      P.blackboard(S.ctx, 560, 0, 300, 120, ['A B C Ç D E F G', 'Ğ H I İ J K Ö Ş Ü'], {});
+      P.blackboard(S.ctx, 560, 0, 330, 120, ['A B C Ç D E F G', 'Ğ H I İ J K Ö Ş Ü'], {});
       P.person(S.ctx, 380, 0, 52, { pose: 'point', hat: 'fedora', coat: 'long', dir: 1 });
       // sıralarda yetişkin öğrenciler
       for (let i = 0; i < 4; i++) { S.ctx.fillRect(200 + i * 0 - 160, -14, 0, 0); }
       for (let i = 0; i < 2; i++) { S.ctx.fillRect(760 + i * 200, -18, 170, 4); S.ctx.fillRect(764 + i * 200, -18, 3, 18); S.ctx.fillRect(926 + i * 200, -18, 3, 18); }
-      for (let i = 0; i < 12; i++) P.person(S.ctx, 775 + i * 30, 0, 46, { pose: 'sit', g: i % 3 ? 'm' : 'f', hat: i % 3 ? rng.pick(['fedora', 'kasket', 'fez']) : 'scarf', skirt: i % 3 ? null : 'long', dir: -1 });
+      for (let i = 0; i < 12; i++) P.person(S.ctx, 775 + i * 30, 0, 46, { pose: 'sit', g: i % 3 ? 'm' : 'f', hat: i % 3 ? rng.pick(['fedora', 'kasket']) : 'scarf', skirt: i % 3 ? null : 'long', dir: -1 });
       P.crowd(S.ctx, 60, 300, 2, rng, { year: 1928, rows: 2, h: 46, dir: 1 });
     },
   };
@@ -473,9 +473,9 @@
       for (let i = 0; i < 3; i++) P.house(S.ctx, S.em, 150 + i * 400, 0, 220, 140, { floors: 2, lit: 0.2 }, rng);
       S.tone(4);
       P.sacks(S.ctx, 380, 2, 150, rng); P.sacks(S.ctx, 560, 2, 120, rng); P.sacks(S.ctx, 900, 2, 170, rng);
-      P.crowd(S.ctx, 420, 860, 2, rng, { year: 1929, rows: 2, h: 47, poses: { mourn: 4, stand: 2 }, hats: { m: { fez: 1, kasket: 3, fedora: 2 }, f: { scarf: 4 } } });
+      P.crowd(S.ctx, 420, 860, 2, rng, { year: 1929, rows: 2, h: 47, poses: { mourn: 4, stand: 2 }, hats: { m: { kasket: 3, fedora: 2 }, f: { scarf: 4 } } });
       P.oxcart(S.ctx, 1080, 4, 130, { load: true, dir: -1 });
-      P.chart(S.em, 760, -330, 320, 150, [0.95, 0.9, 0.97, 0.8, 0.83, 0.6, 0.62, 0.35, 0.4, 0.18, 0.12], '#ff5a4a');
+      P.chart(S.em, 760, -215, 320, 120, [0.95, 0.9, 0.97, 0.8, 0.83, 0.6, 0.62, 0.35, 0.4, 0.18, 0.12], '#ff5a4a');
     },
   };
 
@@ -674,15 +674,17 @@
       S.layer('main');
       const rng = S.rng;
       S.tone(3);
-      S.ctx.beginPath(); S.ctx.moveTo(0, S.B); S.ctx.lineTo(0, 0); S.ctx.quadraticCurveTo(600, -150, 1200, 0); S.ctx.lineTo(1200, S.B); S.ctx.fill();
+      S.ctx.beginPath(); S.ctx.moveTo(0, S.B); S.ctx.lineTo(0, 0); S.ctx.quadraticCurveTo(600, -235, 1200, 0); S.ctx.lineTo(1200, S.B); S.ctx.fill();
+      // tepe yüzeyi: köşkün çevresindekiler yamaca bassın
+      const yer = (x) => -470 * (x / 1200) * (1 - x / 1200);
       // köşk
       P.building(S.ctx, S.em, 600, -110, 220, 110, { roof: 'hip', roofH: 50, floors: 2, cols: 7, lit: 0.6 }, rng);
       S.ctx.fillRect(650, -290, 60, 180); S.ctx.beginPath(); S.ctx.moveTo(640, -290); S.ctx.lineTo(680, -320); S.ctx.lineTo(720, -290); S.ctx.fill();
       S.flag(470, -320, 42, { base: -105 });
-      S.tone(2); SC.trees(S, 300, 470, 4, ['pine', 'cypress'], 130, 200, -80); SC.trees(S, 760, 1000, 5, ['pine', 'cypress'], 130, 200, -80);
+      S.tone(2); SC.trees(S, 300, 470, 4, ['pine', 'cypress'], 130, 200, -80); SC.trees(S, 760, 1000, 5, ['pine', 'cypress'], 130, 200, -64);
       S.tone(4);
-      for (let i = 0; i < 4; i++) P.person(S.ctx, 530 + i * 50, -110, 46, { pose: 'stand', hat: 'helmet', hold: 'rifle', coat: 'short', dir: i < 2 ? 1 : -1 });
-      P.car(S.ctx, S.em, 900, -54, 90, 'old', { dir: -1 });
+      for (let i = 0; i < 4; i++) P.person(S.ctx, 530 + i * 50, yer(530 + i * 50) + 1, 46, { pose: 'stand', hat: 'helmet', hold: 'rifle', coat: 'short', dir: i < 2 ? 1 : -1 });
+      S.ctx.save(); S.ctx.translate(900, yer(900) + 1); S.ctx.rotate(0.19); P.car(S.ctx, null, 0, 0, 90, 'old', { dir: -1 }); S.ctx.restore();
     },
   };
 
@@ -742,7 +744,7 @@
         // yıkılmış kerpiç köy, Kızılay çadırları, yardım kamyonu ve ateş başında ısınanlar
         for (let i = 0; i < 6; i++) P.adobe(S.ctx, S.em, 50 + i * 92 + rng() * 26, 0, U.lerp(64, 96, rng()), U.lerp(44, 62, rng()), rng, { broken: rng() < 0.8 });
         P.adobe(S.ctx, S.em, 1230, 0, 96, 58, rng, { broken: true });
-        S.tone(2); for (let i = 0; i < 4; i++) P.bareTree(S.ctx, U.lerp(40, 1260, rng()), 0, U.lerp(110, 170, rng()), rng);
+        S.tone(2); for (let i = 0; i < 4; i++) P.tree(S.ctx, U.lerp(100, 1200, rng()), 0, U.lerp(110, 170, rng()), v === 1966 ? 'broad' : 'bare', rng);
         const tents = [[700, 74, 54], [790, 66, 48], [1010, 78, 56], [1110, 68, 50]];
         tents.forEach((tt, k) => {
           P.tent(S.ctx, tt[0], 0, tt[1], tt[2], '#5f5f5b');
@@ -1011,11 +1013,13 @@
       SC.ankaraOld(S, { cx: 0.1, cs: 110 });
       S.layer('main');
       const rng = S.rng;
+      // düz bir sırt: yapı üstüne oturur; bir ton açık ki önündeki kortej seçilsin
+      S.tone(2);
+      S.ctx.beginPath(); S.ctx.moveTo(0, S.B); S.ctx.lineTo(0, 0); S.ctx.quadraticCurveTo(120, -88, 250, -97); S.ctx.lineTo(1270, -97); S.ctx.quadraticCurveTo(1340, -88, 1400, 0); S.ctx.lineTo(1400, S.B); S.ctx.fill();
       S.tone(3);
-      S.ctx.beginPath(); S.ctx.moveTo(0, S.B); S.ctx.lineTo(0, 0); S.ctx.quadraticCurveTo(700, -120, 1400, 0); S.ctx.lineTo(1400, S.B); S.ctx.fill();
       const a = P.anitkabir(S.ctx, S.em, 760, -96, 200);
       S.flag(a.poleX, a.poleY, 44, { base: -96 });
-      S.tone(2); SC.trees(S, 60, 380, 6, ['cypress', 'pine'], 110, 170, -20);
+      SC.trees(S, 60, 380, 6, ['cypress', 'pine'], 110, 170, -20);
       S.tone(4);
       // cenaze alayı
       P.gunCarriage(S.ctx, 420, 0, 1.3);
@@ -1163,7 +1167,7 @@
       P.building(S.ctx, S.em, bx, -fh, bw, fh * 2, { floors: 2, cols: 9, balcony: true, lit: 0.35, roof: 'flat', tank: true }, rng);
       S.ctx.fillRect(bx - bw / 2, -fh, bw, fh + 1);
       S.ctx.fillRect(bx - bw / 2 - 3, -fh - 3, bw + 6, 4);
-      for (let i = 0; i < 5; i++) P.antennaTV(S.ctx, bx - bw / 2 + 50 + i * 130, -fh * 3 - 10, 36);
+      for (let i = 0; i < 5; i++) P.antennaTV(S.ctx, bx - bw / 2 + 50 + i * 130, -fh * 3 + 1, 36);
       // pencere boşluğu (içerisi aydınlık)
       const w0 = bx - 250, w1 = bx + 130, wt = -fh + 12, wb = -12;
       S.ctx.save(); S.ctx.fillStyle = '#4a4b4e'; S.ctx.fillRect(w0, wt, w1 - w0, wb - wt); S.ctx.restore();
@@ -1377,7 +1381,7 @@
         S.ctx.beginPath(); S.ctx.moveTo(0, S.B); S.ctx.lineTo(0, -210);
         S.ctx.quadraticCurveTo(70, -240, 170, -232); S.ctx.lineTo(250, -220);
         S.ctx.quadraticCurveTo(360, -160, 430, -60); S.ctx.quadraticCurveTo(470, -14, 540, 0); S.ctx.lineTo(540, S.B); S.ctx.closePath(); S.ctx.fill();
-        P.rocks(S.ctx, 40, 420, -200, 22, rng, 9);
+        P.rocks(S.ctx, 40, 240, -200, 22, rng, 9);
         S.tone(4);
         S.flag(230, -330, 44, { base: -224 });
         // dürbünle bakan komutan ve yanındakiler (silüet)

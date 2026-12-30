@@ -489,8 +489,10 @@
     ctx.fill();
     P.wheel(ctx, x - 18 * s, y - 9 * s, 9 * s, { spokes: 8 });
     P.wheel(ctx, x + 18 * s, y - 9 * s, 9 * s, { spokes: 8 });
+    // tabuta serili bayrak: kumaş boydan boya kırmızı, ay-yıldız oranı bozulmadan ortada
     const tex = P.flagTexture();
-    ctx.drawImage(tex, x - 26 * s, y - 28 * s, 52 * s, 11 * s);
+    ctx.drawImage(tex, 0, 0, 12, 120, x - 26 * s, y - 28 * s, 52 * s, 11 * s);
+    ctx.drawImage(tex, 24, 0, 96, 120, x - 4.4 * s, y - 28 * s, 8.8 * s, 11 * s);
   };
 
   // ------------------------------------------------------------- nesneler
@@ -545,7 +547,7 @@
     ctx.beginPath(); ctx.rect(x - w / 2 - 2, y - h * 1.55 - 2, w + 4, h + 4); ctx.fill();
     ctx.save(); ctx.fillStyle = o.board || '#1d2620'; ctx.fillRect(x - w / 2, y - h * 1.55, w, h); ctx.restore();
     const chalk = o.chalk || '#d8d3c3';
-    lines.forEach((ln, i) => P.text(ctx, ln, x, y - h * 1.55 + h * (0.38 + i * 0.36), h * 0.27, { color: chalk, weight: '600', spacing: h * 0.04 }));
+    lines.forEach((ln, i) => P.text(ctx, ln, x, y - h * 1.55 + h * (0.38 + i * 0.36), h * 0.24, { color: chalk, weight: '600', spacing: h * 0.03, maxW: w * 0.9 }));
   };
 
   P.radio = function (ctx, em, x, y, s) {
@@ -622,7 +624,7 @@
     ctx.strokeStyle = o.ink || '#4f4636'; ctx.lineWidth = Math.max(0.6, h * 0.03);
     ctx.strokeRect(-w / 2 + h * 0.08, -h / 2 + h * 0.08, w - h * 0.16, h - h * 0.16);
     ctx.beginPath(); ctx.arc(-w * 0.28, 0, h * 0.28, 0, TAU); ctx.stroke();
-    P.text(ctx, text, w * 0.12, h * 0.16, h * 0.4, { color: o.ink || '#4f4636', weight: '700' });
+    P.text(ctx, text, w * 0.155, h * 0.14, h * 0.4, { color: o.ink || '#4f4636', weight: '700', maxW: w * 0.55 });
     ctx.restore();
   };
 
@@ -696,6 +698,9 @@
     em.beginPath();
     for (let i = 0; i <= 4; i++) { em.moveTo(x, y - (h * i) / 4); em.lineTo(x + w, y - (h * i) / 4); }
     em.stroke();
+    // eksenler (grafiğin sol kenarı boşlukta kesilmiş gibi durmasın)
+    em.strokeStyle = U.rgba(c, 0.5); em.lineWidth = 1.6;
+    em.beginPath(); em.moveTo(x, y - h * 1.06); em.lineTo(x, y); em.lineTo(x + w, y); em.stroke();
     // alan
     const g = em.createLinearGradient(0, y - h, 0, y);
     g.addColorStop(0, U.rgba(c, 0.32)); g.addColorStop(1, U.rgba(c, 0));
