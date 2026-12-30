@@ -118,7 +118,7 @@
       b.className = 'era-chip';
       b.type = 'button';
       const locked = i > UI.state.unlocked;
-      if (locked) { b.setAttribute('aria-disabled', 'true'); b.style.opacity = '0.4'; } // dokununca nasıl açılacağını söyler
+      if (locked) b.setAttribute('aria-disabled', 'true'); // dokununca nasıl açılacağını söyler
       b.innerHTML = '<span class="y">' + era.from + '</span><span class="n">' + era.name + '</span>' + (locked ? '<span class="lk">' + ICON.lock + '</span>' : '');
       b.title = locked ? LOCK_MSG : era.name;
       b.addEventListener('click', () => { if (locked) { UI.toast(LOCK_MSG, 2600); return; } UI.state.era = i; UI.syncEras(); IZ.Audio.click(); UI.h.onEra && UI.h.onEra(i); });
