@@ -4,7 +4,8 @@
    GitHub Actions her yayından önce bu betiği çalıştırır; bilgisayarınızda
    da `node tools/denetle.js` ile deneyebilirsiniz (Node 18+).
    - Bütün js/ dosyalarında sözdizimi hatası arar.
-   - js/timeline.js içindeki olay listesini (EVENTS) doğrular.
+   - index.html'deki betik sırasını ve sayfaların kullandığı yerel dosyaların varlığını denetler.
+   - js/timeline.js içindeki olay listesini (EVENTS) ve dönemleri doğrular.
    ========================================================================= */
 'use strict';
 const fs = require('fs');
@@ -12,7 +13,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
-const ORDER = ['core', 'timeline', 'art-base', 'art-arch', 'art-vehicles', 'scenes-1', 'scenes-2', 'art-world', 'art-bg', 'world-text', 'character', 'audio', 'game', 'render', 'ui', 'main', 'platform', 'debug'];
+const ORDER = ['core', 'timeline', 'art-base', 'art-arch', 'art-vehicles', 'scenes-1', 'scenes-2', 'art-world', 'art-bg', 'world-text', 'character', 'audio', 'game', 'render', 'bagis-ayar', 'ui', 'main', 'platform', 'debug'];
 const errors = [];
 const warns = [];
 
@@ -27,6 +28,24 @@ ORDER.forEach((n) => {
   catch (e) {
     const where = (e.stack || '').split('\n')[0];
     errors.push('Sözdizimi hatası → ' + where + '\n    ' + e.message);
+  }
+});
+
+// betikler birbirine dayanır: index.html'deki sıra yukarıdaki sıra olmalı
+const sira = (html.match(/src="js\/[^"]+\.js"/g) || []).map((s) => s.slice(8, -4));
+if (!errors.length && sira.join() !== ORDER.join()) errors.push('index.html betikleri şu sırayla yüklemeli: ' + ORDER.join(', '));
+
+// sayfaların ve biçim dosyasının gösterdiği yerel dosyalar yerinde mi?
+['index.html', 'style.css', 'manifest.webmanifest', 'privacy.html', 'bagis.html', 'debug.html'].forEach((f) => {
+  const p = path.join(ROOT, f);
+  if (!fs.existsSync(p)) { errors.push(f + ' bulunamadı.'); return; }
+  const metin = fs.readFileSync(p, 'utf8'), re = /(?:src|href)="([^"]+)"|url\(["']?([^"')]+)["']?\)|"src":\s*"([^"]+)"/g, eksik = {};
+  let m;
+  while ((m = re.exec(metin))) {
+    const u = (m[1] || m[2] || m[3]).split(/[?#]/)[0];
+    if (!u || /^[a-z]+:|^\/\//i.test(u) || eksik[u] || fs.existsSync(path.join(ROOT, u))) continue;
+    eksik[u] = 1;
+    errors.push(f + ', olmayan bir dosyayı gösteriyor: ' + u);
   }
 });
 
@@ -49,11 +68,17 @@ if (!errors.length) {
   const EV = IZ.EVENTS || [];
   const FX = ['shake', 'slow', 'siren', 'fireworks', 'cheer', 'whistle', 'cannon', 'blackout'];
   if (!EV.length) errors.push('EVENTS listesi boş ya da okunamadı.');
+  const ALAN = ['d', 'c', 't', 'x', 's', 'p', 'm', 'o', 'fx', 'b', 'yas', 'final', 'i', 'year', 'dec', 'label'];
+  const gorulen = {};
   let prev = -Infinity;
   EV.forEach((e, i) => {
     const tag = '#' + i + (e && e.t ? ' “' + e.t + '”' : '');
     if (!e || typeof e !== 'object') { errors.push(tag + ': olay bir nesne değil.'); return; }
     if (typeof e.d !== 'string' || !/^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/.test(e.d)) errors.push(tag + ': tarih (d) "YYYY", "YYYY-AA" ya da "YYYY-AA-GG" biçiminde olmalı.');
+    else if (e.d.length === 10 && +e.d.slice(8) > new Date(Date.UTC(+e.d.slice(0, 4), +e.d.slice(5, 7), 0)).getUTCDate()) errors.push(tag + ': "' + e.d + '" takvimde olmayan bir gün.');
+    Object.keys(e).forEach((k) => { if (ALAN.indexOf(k) < 0) errors.push(tag + ': "' + k + '" adlı bir alan yok. Var olanlar: ' + ALAN.slice(0, 12).join(', ')); });
+    if (gorulen[e.d + e.t]) errors.push(tag + ': aynı tarih ve başlık iki kez yazılmış.');
+    gorulen[e.d + e.t] = 1;
     if (!IZ.CATS || !IZ.CATS[e.c]) errors.push(tag + ': kategori (c) S, T, E, D ya da F olmalı.');
     if (!e.t || typeof e.t !== 'string') errors.push(tag + ': başlık (t) eksik.');
     if (!e.x || typeof e.x !== 'string') errors.push(tag + ': açıklama (x) eksik.');
@@ -73,12 +98,15 @@ if (!errors.length) {
     }
   });
   if (EV.length && !EV[EV.length - 1].final) warns.push('Son olay "final: true" değil; gelecek kartı kullanılmıyor.');
+  Object.keys(IZ.SCENE_BG || {}).forEach((k) => { if ((IZ.BG_NAMES || []).indexOf(IZ.SCENE_BG[k]) < 0) errors.push('SCENE_BG: "' + k + '" için "' + IZ.SCENE_BG[k] + '" adlı bir dekor yok.'); });
   // engel adları: dönem listeleri ve olaylara özel engeller (o: [...]) var olan engellerden olmalı
-  let OBS = null;
-  try { run('art-world'); OBS = sandbox.IZ.ART && sandbox.IZ.ART.OBS; } catch (e) { warns.push('Engel listesi okunamadı (' + e.message + ').'); }
+  let OBS = null, PLAT = {};
+  try { run('art-world'); OBS = sandbox.IZ.ART && sandbox.IZ.ART.OBS; PLAT = (sandbox.IZ.ART && sandbox.IZ.ART.PLAT) || {}; } catch (e) { warns.push('Engel listesi okunamadı (' + e.message + ').'); }
   if (OBS) {
     (IZ.ERAS || []).forEach((era) => {
       Object.keys(era.obs || {}).forEach((k) => { if (!OBS[k]) errors.push('Dönem "' + era.name + '": "' + k + '" adlı bir engel yok.'); });
+      if (!(era.plat || []).length) errors.push('Dönem "' + era.name + '": platform listesi (plat) boş.');
+      (era.plat || []).forEach((k) => { if (!PLAT[k]) errors.push('Dönem "' + era.name + '": "' + k + '" adlı bir platform yok. Var olanlar: ' + Object.keys(PLAT).join(', ')); });
       if (era.tall && !OBS[era.tall]) errors.push('Dönem "' + era.name + '": yüksek engel "' + era.tall + '" yok.');
       if (era.tower && !OBS[era.tower]) errors.push('Dönem "' + era.name + '": kule engeli "' + era.tower + '" yok.');
     });
