@@ -694,10 +694,8 @@
     // yeni öğe üret
     if (R.fgNext < off - 2000) R.fgNext = off + R.viewW + 300;
     while (R.fgNext < off + R.viewW + 600) {
-      const era = IZ.ERAS[G.story.eraIdx];
-      const kinds = era.ground === 'dirt' || era.ground === 'meadow' ? ['grass', 'grass', 'thistle'] : ['grass', 'grass'];
-      const kind = kinds[Math.floor(Math.random() * kinds.length)];
-      R.fgList.push({ x: R.fgNext, kind: kind, seed: Math.floor(Math.random() * 999), flip: Math.random() < 0.5 });
+      // yalnızca çim: devedikeni bulanıklaşınca sapı kayboluyor, başları oyuncunun yanında asılı leke gibi kalıyordu
+      R.fgList.push({ x: R.fgNext, kind: 'grass', seed: Math.floor(Math.random() * 999), flip: Math.random() < 0.5 });
       R.fgNext += U.lerp(1800, 3600, Math.random());
     }
     R.fgList = R.fgList.filter((f) => f.x > off - 800);
