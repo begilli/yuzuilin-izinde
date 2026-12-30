@@ -19,13 +19,13 @@ Cumhuriyet’in yüz yılı arkanda akarken koş, zıpla ve tarihe tanık ol.
 ```
 Yüzyılın İzinde, Türkiye Cumhuriyeti’nin yüz yılını arka planda akan sahnelerle anlatan, siluet üslubunda bir sonsuz koşu oyunu.
 
-1920’de Büyük Millet Meclisi’nin açılışından 2026’ya uzanan yolculukta karakterin önce yürür, sonra hızlanır ve koşmaya başlar. Sen engellerin üzerinden atlarken arkanda tarih akar: Cumhuriyet’in ilanı, Harf Devrimi, Boğaziçi Köprüsü’nün açılışı, Cumhuriyet’in 100. yılı ve çok daha fazlası.
+1920’de Büyük Millet Meclisinin açılışından 2026’ya uzanan yolculukta karakterin önce yürür, sonra hızlanır ve koşmaya başlar. Sen engellerin üzerinden atlarken arkanda tarih akar: Cumhuriyet’in ilanı, Harf Devrimi, Boğaziçi Köprüsü’nün açılışı, Cumhuriyet’in 100. yılı ve çok daha fazlası.
 
 ★ 105 önemli olay, 67 özgün sahne
 Siyasi, toplumsal, ekonomik olaylar ve doğal afetler; yılına ve yerine uygun sahnelerle, ansiklopedik ve tarafsız bir dille anlatılır. Her olayda yazıyı rahatça okuyabilmen için birkaç saniyelik engelsiz bir mola verilir.
 
 ★ Dönemine göre değişen dünya
-Ankara, İstanbul, Anadolu kırsalı, kıyılar ve sanayi kentleri… Yıllar geçtikçe evler, camiler, araçlar, kıyafetler ve şehir siluetleri değişir; film dokusu sepyadan siyah-beyaza, oradan renkliye geçer. Karakterinin kıyafeti de dönemine uyar.
+Ankara, İstanbul, Anadolu kırsalı, kıyılar ve sanayi kentleri… Yıllar geçtikçe evler, camiler, araçlar, kıyafetler ve şehir siluetleri değişir; film dokusu sepyadan siyah beyaza, oradan renkliye geçer. Karakterinin kıyafeti de dönemine uyar.
 
 ★ Basit ama derin oynanış
 Tek dokunuşla zıpla, parmağını basılı tutarak daha yükseğe ve uzağa atla, havadayken yeniden dokunarak çift zıpla. Yoldaki ışıkları topla: her 50 ışık kaybettiğin bir canı geri getirir.
@@ -37,7 +37,7 @@ Depremler ve yas günlerinde karakter başını eğer, ağır adımlarla yürür
 Google Play Games ile en uzun yolculuğunu tüm oyuncularla karşılaştır.
 
 ★ Reklamsız ve ücretsiz
-Reklam yok, uygulama içi satın alma yok, kişisel veri toplama yok. İnternet olmadan da oynanır.
+Reklam yok, uygulama içi satın alma yok. Oyunun kendisi kişisel veri toplamaz; liderlik tablosu Google Play Games ile çalışır. İnternet olmadan da oynanır.
 
 Altı dönem seni bekliyor: Kuruluş Yılları, İnönü ve Savaş Yılları, Demokrat Parti Yılları, Darbeler ve Çalkantılar, Dışa Açılma ve Krizler, Yeni Binyıl. Bir döneme koşarak ulaştığında, sonraki oyunlarında o dönemden başlayabilirsin.
 
@@ -59,8 +59,8 @@ Kadın ya da erkek karakterini seç, kırmızı atkını rüzgâra ver ve yüzy�
 ## İletişim bilgileri
 
 - E-posta (zorunlu, mağazada herkese görünür): `BURAYA-E-POSTA-ADRESINIZ`
-- Web sitesi (isteğe bağlı): `https://KULLANICI-ADINIZ.github.io/DEPO-ADI/` (bağış sayfası: `…/bagis.html`; isterseniz tam açıklamanın sonuna “Oyunu beğendiyseniz web sitemizden destek olabilirsiniz.” diye bir satır ekleyin)
-- Gizlilik politikası (zorunlu): `https://KULLANICI-ADINIZ.github.io/DEPO-ADI/privacy.html`
+- Web sitesi (isteğe bağlı): `https://KULLANICI-ADINIZ.github.io/yuzuilin-izinde/` (bağış sayfası: `…/bagis.html`; isterseniz tam açıklamanın sonuna “Oyunu beğendiyseniz web sitemizden destek olabilirsiniz.” diye bir satır ekleyin)
+- Gizlilik politikası (zorunlu): `https://KULLANICI-ADINIZ.github.io/yuzuilin-izinde/privacy.html`
 
 ## Grafikler (store/grafik/)
 
