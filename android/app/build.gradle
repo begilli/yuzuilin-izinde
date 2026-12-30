@@ -34,6 +34,14 @@ android {
         }
     }
     signingConfigs {
+        // Deneme (debug) paketi: her derleme aynı anahtarla imzalansın ki yeni APK eskisinin üstüne
+        // kurulabilsin. Bu anahtar herkese açıktır, Play anahtarı DEĞİLDİR; yalnızca denemede kullanılır.
+        debug {
+            storeFile file('deneme.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
         release {
             if (releaseStoreFile) {
                 storeFile file(releaseStoreFile)
