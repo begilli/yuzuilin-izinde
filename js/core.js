@@ -180,6 +180,13 @@
     },
   };
 
+  // Kayıttan sayı okur: sayı değilse ya da aralık dışındaysa varsayılan döner (bozuk kayıt oyunu durdurmasın)
+  U.store.num = function (k, def, min, max) {
+    let v = U.store.get(k, def);
+    if (typeof v === 'string') v = parseFloat(v);
+    return typeof v === 'number' && isFinite(v) && v >= min && v <= max ? v : def;
+  };
+
   // ---------------------------------------------------------------- biçim
   U.fmtInt = (n) => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
@@ -199,4 +206,6 @@
     } catch (e) { /* yok */ }
     return out;
   })();
+  // ?god=1 ya da ?god açık; ?god=0 kapalı
+  U.flag = (k) => U.params[k] !== undefined && U.params[k] !== '0';
 })();

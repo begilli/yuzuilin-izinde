@@ -29,11 +29,20 @@
   UI.ICON = ICON;
 
   UI.state = {
-    gender: U.store.get('gender', 'f'),
+    gender: U.store.get('gender', 'f') === 'm' ? 'm' : 'f',
     era: 0,
-    unlocked: U.store.get('unlocked', 0),
-    best: U.store.get('best', { dist: 0, year: 0 }),
+    unlocked: Math.floor(U.store.num('unlocked', 0, 0, 5)),
+    best: readBest(),
   };
+  function readBest() {
+    const b = U.store.get('best', null), ok = (v) => typeof v === 'number' && isFinite(v) && v > 0;
+    return b && ok(b.dist) && ok(b.year) ? { dist: Math.floor(b.dist), year: Math.floor(b.year) } : { dist: 0, year: 0 };
+  }
+  // Bağış bilgisi (js/bagis-ayar.js) girilmiş mi? Girilmemişse menüde "Destek ol" görünmez.
+  function hasDonate() {
+    const C = window.BAGIS || {}, L = C.links || {}, dolu = (v) => !!String(v || '').trim();
+    return Object.keys(L).some((k) => dolu(L[k])) || dolu(C.general) || dolu(C.iban) || dolu(C.papara);
+  }
 
   UI.init = function (handlers) {
     UI.h = handlers;
@@ -48,6 +57,7 @@
     document.querySelectorAll('[data-icon]').forEach((b) => { b.insertAdjacentHTML('afterbegin', ICON[b.dataset.icon] || ''); });
     $('#hudLightsIcon').innerHTML = ICON.light;
     const don = $('#btnDonate .ico'); if (don) don.innerHTML = ICON.heart;
+    $('#btnDonate').hidden = !hasDonate();
     // karakter kartları
     UI.previews = [];
     document.querySelectorAll('.char').forEach((btn) => {
@@ -80,6 +90,8 @@
         else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* yok */ } }
       } catch (e) { /* desteklenmiyor */ }
     });
+    // oyun sonu ekranı belirince kısa bir süre dokunuşlar yok sayılır (zıplamak için basan oyuncu sonucu görsün)
+    UI.el.over.addEventListener('click', (e) => { if (UI.overLock) { e.preventDefault(); e.stopPropagation(); } }, true);
     UI.syncSound();
     UI.renderBest();
     UI.lives(3);
@@ -97,6 +109,7 @@
     UI.previews.forEach((p) => { p.btn.classList.toggle('on', p.g === UI.state.gender); p.btn.setAttribute('aria-pressed', p.g === UI.state.gender ? 'true' : 'false'); });
   };
 
+  const LOCK_MSG = 'Bu döneme koşarak ulaştığında açılır';
   UI.buildEras = function () {
     const list = UI.el.eraList;
     list.innerHTML = '';
@@ -105,10 +118,10 @@
       b.className = 'era-chip';
       b.type = 'button';
       const locked = i > UI.state.unlocked;
-      b.disabled = locked;
+      if (locked) { b.setAttribute('aria-disabled', 'true'); b.style.opacity = '0.4'; } // dokununca nasıl açılacağını söyler
       b.innerHTML = '<span class="y">' + era.from + '</span><span class="n">' + era.name + '</span>' + (locked ? '<span class="lk">' + ICON.lock + '</span>' : '');
-      b.title = locked ? 'Bu döneme koşarak ulaştığında açılır' : era.name;
-      b.addEventListener('click', () => { if (locked) return; UI.state.era = i; UI.syncEras(); IZ.Audio.click(); UI.h.onEra && UI.h.onEra(i); });
+      b.title = locked ? LOCK_MSG : era.name;
+      b.addEventListener('click', () => { if (locked) { UI.toast(LOCK_MSG, 2600); return; } UI.state.era = i; UI.syncEras(); IZ.Audio.click(); UI.h.onEra && UI.h.onEra(i); });
       list.appendChild(b);
     });
     UI.syncEras();
@@ -129,15 +142,21 @@
     m.pause.hidden = name !== 'pause';
     m.over.hidden = name !== 'over';
     m.hud.hidden = !(name === 'play' || name === 'pause' || name === 'over');
+    m.hud.inert = name !== 'play'; // kart açıkken Tab arkadaki düğmelere gitmesin
     if (name !== 'play' && name !== 'pause') { m.tut.hidden = true; }
+    tutPause(name === 'pause');
     document.body.dataset.screen = name;
   };
 
+  // Aynı anda tek geçiş: solma sürerken gelen ikinci istek yok sayılır (oyun iki kez başlamasın)
+  let fading = false;
   UI.fade = function (ms, mid) {
+    if (fading) return;
+    fading = true;
     const f = UI.el.fade;
     f.style.transitionDuration = ms + 'ms';
     f.classList.add('on');
-    setTimeout(() => { try { mid && mid(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); } }, ms);
+    setTimeout(() => { fading = false; try { mid && mid(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); } }, ms);
   };
 
   UI.lives = function (n, gained) {
@@ -153,7 +172,7 @@
     UI.el.dist.textContent = U.fmtInt(G.score.dist);
     UI.el.lights.textContent = G.score.lights;
   };
-  UI.resetHud = function () { UI.lives(3); UI.tutorialHide(true); };
+  UI.resetHud = function () { UI.runBest = UI.state.best.dist; clearTimeout(toastTimer); UI.el.toast.hidden = true; UI.lives(3); UI.tutorialHide(true); };
 
   UI.showPause = function (G) {
     const y = G.displayYear();
@@ -169,7 +188,7 @@
     t.hidden = false;
     t.classList.remove('in'); void t.offsetWidth; t.classList.add('in');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.classList.remove('in'); setTimeout(() => { t.hidden = true; }, 400); }, ms || 2600);
+    toastTimer = setTimeout(() => { t.classList.remove('in'); toastTimer = setTimeout(() => { t.hidden = true; }, 400); }, ms || 2600);
   };
 
   // ------------------------------------------------------------- eğitim
@@ -182,12 +201,19 @@
     lights: () => ({ icon: 'star', title: 'Işıkları topla', text: 'Her 50 ışık, kaybettiğin bir canı geri getirir.' }),
     ready: () => ({ icon: 'flag', title: 'Hazırsın', text: 'Türkiye’nin yüz yılı arkanda akıyor. Tarihler ve olaylar sahnenin içinde belirecek.' }),
   };
-  let tutTimer = null;
+  // yönerge kartının kapanma süresi; oyun duraklatılınca durur, sürdürülünce kalan süreyle devam eder
+  let tutTimer = null, tutEnd = 0, tutLeft = 0;
+  function tutHideIn(ms) { clearTimeout(tutTimer); tutLeft = 0; tutEnd = Date.now() + ms; tutTimer = setTimeout(() => UI.tutorialHide(), ms); }
+  function tutStop() { clearTimeout(tutTimer); tutTimer = null; tutLeft = 0; }
+  function tutPause(on) {
+    if (on && tutTimer) { const left = Math.max(300, tutEnd - Date.now()); tutStop(); tutLeft = left; }
+    else if (!on && tutLeft) tutHideIn(tutLeft);
+  }
   UI.tutorial = function (id, wait) {
     const def = TUT[id] && TUT[id]();
     if (!def) return;
     const el = UI.el;
-    clearTimeout(tutTimer);
+    tutStop();
     el.tutIcon.innerHTML = ICON[def.icon] || '';
     el.tutTitle.textContent = def.title;
     el.tutText.innerHTML = def.text;
@@ -195,17 +221,16 @@
     el.tut.hidden = false;
     const card = el.tut.firstElementChild;
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-    if (!wait) tutTimer = setTimeout(() => UI.tutorialHide(), id === 'ready' ? 4200 : 3600);
+    if (!wait) tutHideIn(id === 'ready' ? 4200 : 3600);
   };
   UI.tutorialGo = function () {
     // oyuncu doğru hamleyi yaptı: yönerge kısa süre sonra kaybolur
     const el = UI.el;
     el.tut.classList.remove('wait');
-    clearTimeout(tutTimer);
-    tutTimer = setTimeout(() => UI.tutorialHide(), 700);
+    tutHideIn(700);
   };
   UI.tutorialHide = function (all) {
-    clearTimeout(tutTimer);
+    tutStop();
     UI.el.tut.hidden = true;
     if (all) UI.el.skipTut.hidden = true;
   };
@@ -215,6 +240,17 @@
     if (skipped) UI.tutorialHide();
   };
 
+  // En uzak koşuyu kaydeder: oyun sonunda, duraklatınca (uygulama kapatılabilir) ve menüye çıkınca.
+  // Ölümsüz/test/menü koşuları ve eğitim sayılmaz. Bu koşu, başındaki rekoru geçtiyse true döner.
+  UI.commitBest = function (G) {
+    if (G.attract || G.god || G.tut || IZ.DEBUG_MODE) return false;
+    const dist = Math.floor(G.score.dist);
+    if (dist > UI.state.best.dist) { UI.state.best = { dist: dist, year: G.displayYear() }; U.store.set('best', UI.state.best); UI.renderBest(); }
+    return dist > UI.runBest;
+  };
+
+  let overTimer = null;
+  UI.overLock = false;
   UI.showOver = function (G) {
     const y = G.displayYear();
     const ev = G.story.curEv;
@@ -223,15 +259,18 @@
     $('#overDist').textContent = U.fmtInt(G.score.dist) + ' m';
     $('#overLights').textContent = G.score.lights;
     $('#overEvents').textContent = G.score.events;
+    const isBest = UI.commitBest(G);
     const best = UI.state.best;
-    const dist = Math.floor(G.score.dist);
-    const isBest = dist > best.dist;
-    if (isBest) { UI.state.best = { dist: dist, year: y }; U.store.set('best', UI.state.best); }
     $('#overBest').textContent = isBest ? 'Yeni rekor!' : 'En uzak koşun: ' + best.year + ' · ' + U.fmtInt(best.dist) + ' m';
     $('#overBest').classList.toggle('new', isBest);
-    UI.renderBest();
     UI.show('over');
-    setTimeout(() => { const b = $('#btnRetry'); b && b.focus({ preventScroll: true }); }, 50);
+    UI.overLock = true;
+    clearTimeout(overTimer);
+    // (süre, kart ekrana çizildikten sonra işlemeye başlar)
+    requestAnimationFrame(() => {
+      clearTimeout(overTimer);
+      overTimer = setTimeout(() => { UI.overLock = false; const b = $('#btnRetry'); if (b && !UI.el.over.hidden) b.focus({ preventScroll: true }); }, 600);
+    });
   };
 
   UI.unlock = function (eraIdx) {

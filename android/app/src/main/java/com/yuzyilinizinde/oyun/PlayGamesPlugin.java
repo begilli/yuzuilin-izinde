@@ -121,12 +121,13 @@ public class PlayGamesPlugin extends Plugin {
     public void submitScore(PluginCall call) {
         if (notConfigured(call)) return;
         String id = leaderboardId(call);
-        Long score = call.getLong("score");
+        // getLong kullanılmaz: JSON'daki 2,1 milyardan küçük sayılar Integer gelir, getLong onlarda null döner
+        long score = call.getData().optLong("score", -1);
         if (id == null) {
             call.reject("Liderlik tablosu kimliği bulunamadı", "NO_LEADERBOARD");
             return;
         }
-        if (score == null || score < 0) {
+        if (score < 0) {
             call.reject("Geçersiz skor", "BAD_SCORE");
             return;
         }

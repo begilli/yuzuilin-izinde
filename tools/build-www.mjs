@@ -9,13 +9,19 @@
      --app  Android uygulaması için: test sayfası (debug.html) kopyalanmaz
    ========================================================================= */
 import { cpSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const APP = args.includes('--app');
-const OUT = join(ROOT, args.find((a) => !a.startsWith('--')) || 'www');
+const OUT = resolve(ROOT, args.find((a) => !a.startsWith('--')) || 'www');
+// Hedef klasör baştan silinip yeniden kurulur: yanlış ad projeyi silmesin diye yalnızca bu ikisi (ve altları) olabilir
+const IZINLI = ['www', '_site'];
+if (!IZINLI.includes(relative(ROOT, OUT).split(/[\\/]/)[0])) {
+  console.error(`Hedef klasör proje içinde ${IZINLI.join(' ya da ')} olmalı (verilen: ${OUT}). Hiçbir şey silinmedi.`);
+  process.exit(1);
+}
 
 const FILES = ['index.html', 'style.css', 'manifest.webmanifest', 'privacy.html', 'bagis.html'].concat(APP ? [] : ['debug.html']);
 const DIRS = ['js', 'assets'];

@@ -74,7 +74,7 @@
         </div>
         <div class="menu-foot">
           <span id="bestLine"></span>
-          <a id="btnDonate" class="donate" href="bagis.html" target="_blank" rel="noopener"><span class="ico"></span>Destek ol</a>
+          <span style="display:flex;align-items:center;gap:18px"><a id="btnDonate" class="donate" href="bagis.html" target="_blank" rel="noopener" hidden><span class="ico"></span>Destek ol</a><a id="btnPrivacy" class="donate" href="privacy.html" target="_blank" rel="noopener">Gizlilik</a></span>
           <span class="keys"><kbd>Boşluk</kbd> zıpla · basılı tut: daha yüksek<br>havada tekrar bas: çift zıplama · <kbd>P</kbd> duraklat</span>
         </div>
       </div>
@@ -87,9 +87,9 @@
   </section>
 
   <!-- Duraklatma -->
-  <section id="pause" class="screen modal" hidden>
+  <section id="pause" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
     <div class="card">
-      <div class="eyebrow">Duraklatıldı</div>
+      <div id="pauseTitle" class="eyebrow">Duraklatıldı</div>
       <div id="pauseYear" class="pause-year">1920</div>
       <p id="pauseInfo" class="card-text">Tarih seni bekliyor. Hazır olduğunda devam et.</p>
       <div class="btnrow">
@@ -101,9 +101,9 @@
   </section>
 
   <!-- Oyun sonu -->
-  <section id="over" class="screen modal" hidden>
+  <section id="over" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
     <div class="card over-card">
-      <div class="eyebrow">Yolculuk burada sona erdi</div>
+      <div id="overTitle" class="eyebrow">Yolculuk burada sona erdi</div>
       <div id="overYear" class="over-year">1920</div>
       <p id="overEvent" class="card-text"></p>
       <div class="stats">
@@ -120,7 +120,7 @@
     </div>
   </section>
 
-  <div id="toast" hidden></div>
+  <div id="toast" role="status" hidden></div>
   <div id="rotate" hidden>Telefonu yatay çevirirsen önünü daha uzaktan görürsün.</div>
 </div>
 <div id="fade"></div>
@@ -141,6 +141,7 @@
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
 <script src="js/render.js"></script>
+<script src="js/bagis-ayar.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 <script src="js/platform.js"></script>

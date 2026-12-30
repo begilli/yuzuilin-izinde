@@ -33,26 +33,36 @@
   const DONATE_IN_APP = false;
   const don = $('#btnDonate');
   if (don && !DONATE_IN_APP) don.hidden = true;
+  // Gizlilik politikası uygulamanın içindeki sayfadan, aynı pencerede açılır; geri tuşu ve sayfadaki
+  // "Oyuna dön" bağlantısı oyuna döndürür. (Sayfa önbellekten geri gelirse eklenti dinleyicileri silinmiş olur: yenile.)
+  const prv = $('#btnPrivacy');
+  if (prv) prv.removeAttribute('target');
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
   // ------------------------------------------------------------- liderlik tablosu
   const BOARD = 'distance';
   const boardBtns = [$('#btnBoard'), $('#btnOverBoard')].filter(Boolean);
   const showBoardBtns = (on) => boardBtns.forEach((b) => { b.hidden = !on; });
   // giriş yapılmamışken bitirilen koşuların en iyisi saklanır, girişte gönderilir
-  let pending = U.store.get('pgsPending', 0) || 0;
+  let pending = U.store.num('pgsPending', 0, 0, 1e12);
   let submitting = false;
+  let sent = 0; // bu oturumda gönderilmiş en iyi skor (aynısı yeniden gönderilmez)
 
   function submitPending() {
     if (!PG || !PF.signedIn || submitting) return;
-    const best = Math.max(pending, (UI.state.best && UI.state.best.dist) || 0);
-    if (best <= 0) return;
+    const score = Math.floor(Math.max(pending, UI.state.best.dist));
+    if (score <= sent) return;
     submitting = true;
-    PG.submitScore({ leaderboard: BOARD, score: Math.floor(best) })
-      .then(() => { pending = 0; U.store.set('pgsPending', 0); })
-      .catch(() => { /* çevrimdışı vb.: sonra yeniden denenir */ })
-      .then(() => { submitting = false; });
+    PG.submitScore({ leaderboard: BOARD, score: score })
+      .then(() => {
+        sent = score; submitting = false;
+        if (pending <= score) { pending = 0; U.store.set('pgsPending', 0); }
+        submitPending(); // gönderim sürerken daha iyi bir koşu bittiyse o da gider
+      })
+      .catch((e) => { submitting = false; console.warn('Skor gönderilemedi (sonra yeniden denenir):', (e && (e.code || e.message)) || e); });
   }
   function setSignedIn(v) {
+    if (!v) sent = 0;
     PF.signedIn = !!v;
     if (PF.signedIn) submitPending();
   }
@@ -91,15 +101,17 @@
     openBoard();
   }));
 
-  // oyun bitince koşulan mesafe (metre) liderlik tablosuna gider
-  G.on('over', () => {
-    if (G.attract || G.god || IZ.DEBUG_MODE || !PF.games) return;
+  // oyun bitince ya da duraklatıp menüye çıkınca koşulan mesafe (metre) liderlik tablosuna gider
+  const sendRun = () => {
+    if (G.attract || G.god || G.tut || IZ.DEBUG_MODE || !PF.games) return;
     const d = Math.floor(G.score.dist);
     if (d <= 0) return;
     pending = Math.max(pending, d);
     U.store.set('pgsPending', pending);
     submitPending();
-  });
+  };
+  G.on('over', sendRun);
+  G.on('quit', sendRun);
 
   // ------------------------------------------------------------- geri tuşu ve yaşam döngüsü
   if (AppP && AppP.addListener) {
@@ -115,13 +127,17 @@
       // 'dying' (düşüş anı): yok sayılır
     });
     AppP.addListener('pause', () => {
+      App.setAway(true);
       if (G.mode === 'play') App.pause();
       if (AU && AU.suspend) AU.suspend();
     });
     AppP.addListener('resume', () => {
+      App.setAway(false);
       if (G.mode !== 'pause' && G.mode !== 'play' && AU && AU.resume) AU.resume();
       // arka planda giriş yapılmış olabilir (Play Games karşılama ekranı)
-      if (PG && PF.games && !PF.signedIn) PG.status().then((s) => setSignedIn(s && s.authenticated)).catch(() => {});
+      // giriş açıksa çevrimdışıyken gönderilemeyen skor yeniden denenir
+      if (PF.signedIn) submitPending();
+      else if (PG && PF.games) PG.status().then((s) => setSignedIn(s && s.authenticated)).catch(() => {});
     });
   }
 })();
