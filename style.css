@@ -156,9 +156,9 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
 .era-chip .y { font-family: var(--mono); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
 .era-chip .n { font-size: 12px; }
 .era-chip .lk svg { width: 11px; height: 11px; fill: currentColor; display: block; transform: translateY(1px); }
-.era-chip:hover:not(:disabled) { border-color: var(--paper-3); }
+.era-chip:hover:not([aria-disabled="true"]) { border-color: var(--paper-3); }
 .era-chip.on { border-color: var(--paper); color: var(--paper); background: rgba(241, 230, 207, 0.09); }
-.era-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.era-chip[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .start-row { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .start-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .primary {
@@ -177,7 +177,8 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
 }
 .ghost:hover { border-color: var(--paper-3); background: rgba(241, 230, 207, 0.06); }
 .menu-foot { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--paper-3); line-height: 1.45; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
-/* bağış: menü altında sessiz bir bağlantı */
+/* bağış ve gizlilik: menü altında aynı satırda, sessiz iki bağlantı */
+.menu-links { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
 .donate { display: inline-flex; align-items: center; gap: 6px; width: max-content; color: var(--paper-3); text-decoration: none; font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; pointer-events: auto; transition: color 0.2s; }
 .donate .ico svg { width: 12px; height: 12px; fill: currentColor; display: block; opacity: 0.8; }
 .donate:hover, .donate:focus-visible { color: var(--paper); }
@@ -359,3 +360,63 @@ body.debug #btnSkipTut { display: none; }
 }
 @media (max-width: 520px) { #dbg { top: calc(60px + var(--sa-t)); max-width: calc(100vw - 20px); } }
 
+/* ------------------------------------------------------- eski WebView / Safari
+   Chrome 84 ve Safari 14.1 öncesinde esnek kutularda gap çalışmaz; @supports bunu doğrudan soramaz
+   (ızgaradaki gap'i görüp "var" der). inset desteği olan her sürümde esnek kutu gap'i de vardır:
+   inset yoksa bütün gap'ler kapatılır, aynı aralıklar kenar boşluğuyla verilir. Yeni sürümler bu bloğu
+   hiç uygulamaz. Yukarıdaki bir gap değişirse buradaki karşılığı da değişmeli. */
+@supports not (inset: 0) {
+  #hud, .hud-r, #hudLives, .stat, #toast, .menu-inner, .logo-rule, .chars, .char, .era-list, .era-chip, .start-row, .start-btns,
+  .menu-foot, .menu-links, .donate, .menu-tools, .btnrow, .tut-card, #dbg .dbg-row, #dbg .dbg-speeds, #dbg .dbg-acts { gap: 0; }
+  /* yan yana dizilenler (gizli öğe aralık bırakmaz) */
+  .hud-r { margin-left: 16px; }
+  .hud-r > :not([hidden]) ~ * { margin-left: clamp(10px, 1.6vw, 18px); }
+  #hudLives > * + * { margin-left: 4px; }
+  .stat > * + * { margin-left: 5px; }
+  .logo-rule > * + * { margin-left: 12px; }
+  .chars > * + * { margin-left: 12px; }
+  .era-chip > * + * { margin-left: 7px; }
+  .menu-links > :not([hidden]) ~ * { margin-left: 18px; }
+  .donate .ico { margin-right: 6px; }
+  .menu-tools > :not([hidden]) ~ * { margin-left: 8px; }
+  .tut-card > * + * { margin-left: 16px; }
+  /* alt alta dizilenler */
+  #toast > * + * { margin-top: 2px; }
+  #toast > * + .t-u { margin-top: 6px; }
+  .menu-inner > * + * { margin-top: clamp(10px, 2.3vh, 22px); }
+  .char > * + * { margin-top: 4px; }
+  .start-row > * + * { margin-top: 12px; }
+  .menu-foot > * + * { margin-top: 5px; }
+  /* satır atlayabilenler: her öğe sağına ve altına pay bırakır, kutu bu payı geri alır */
+  .era-list { margin: 0 -6px -6px 0; }
+  .era-list > * { margin: 0 6px 6px 0; }
+  .start-btns, .btnrow { margin: 0 -10px -10px 0; }
+  .start-btns > *, .btnrow > * { margin: 0 10px 10px 0; }
+  #dbg .dbg-row > *, #dbg .dbg-speeds > *, #dbg .dbg-acts > * { margin: 0 5px 5px 0; }
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    .menu-inner > * + * { margin-top: 9px; }
+    .chars > * + * { margin-left: 8px; }
+    .char > * + * { margin: 0 0 0 6px; }
+    .era-list { margin: 0; }
+    .era-list > * { margin: 0 6px 0 0; }
+    .era-list > :last-child { margin-right: 0; }
+    .start-row > * + * { margin: 0 0 0 14px; }
+    .tut-card > * + * { margin-left: 12px; }
+  }
+  @media (max-height: 340px) and (orientation: landscape) {
+    .menu-inner > * + * { margin-top: 6px; }
+  }
+  @media (min-height: 521px) and (max-height: 700px) and (orientation: landscape) {
+    .menu-inner > * + * { margin-top: clamp(8px, 1.8vh, 14px); }
+    .start-row > * + * { margin: 0 0 0 16px; }
+  }
+  @media (orientation: portrait) {
+    .start-btns { width: calc(100% + 10px); }
+  }
+  @media (orientation: portrait) and (max-height: 860px) {
+    .era-list { margin: 0; }
+    .era-list > * { margin: 0 6px 0 0; }
+    .era-list > :last-child { margin-right: 0; }
+  }
+}
