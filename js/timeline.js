@@ -257,9 +257,9 @@
   };
   // ------------------------------------------------------------ arka plan dekorları
   // Her olay, geçtiği yere göre bir arka plan dekoru seçer (js/art-bg.js):
-  // kirsal, kent, ankara, istanbul, sanayi, sahil, dogu, gelecek.
+  // kirsal, kent, ankara, istanbul, sanayi, sahil, karadeniz, dogu, gelecek.
   // Olayda `b: 'sahil'` gibi bir alan varsa o kullanılır; yoksa sahne adına bakılır.
-  IZ.BG_NAMES = ['kirsal', 'kent', 'ankara', 'istanbul', 'sanayi', 'sahil', 'dogu', 'gelecek'];
+  IZ.BG_NAMES = ['kirsal', 'kent', 'ankara', 'istanbul', 'sanayi', 'sahil', 'karadeniz', 'dogu', 'gelecek'];
   IZ.SCENE_BG = {
     tbmm1920: 'ankara', battle: 'kirsal', sultanate: 'istanbul', lausanne: 'sahil', ankara: 'ankara', republic: 'ankara',
     school: 'kent', hats: 'kent', civil: 'ankara', alphabet: 'kent', crash: 'kent', halkevi: 'kent', train: 'sanayi',
@@ -274,7 +274,7 @@
     ayasofya: 'istanbul', kanal: 'istanbul', fire: 'sahil', flood: 'sahil', market: 'kent', volley: 'kent',
     centennial: 'istanbul', rocket: 'sahil', protest: 'istanbul', istquake: 'istanbul', peace: 'dogu', heat: 'dogu',
     court: 'ankara', future: 'gelecek', generic: 'kent',
-    constitution: 'ankara', gulf: 'dogu', funeral: 'istanbul', gas: 'sahil',
+    constitution: 'ankara', gulf: 'dogu', funeral: 'istanbul', gas: 'karadeniz',
   };
   IZ.bgOf = function (ev) {
     if (!ev) return 'kent';
