@@ -122,8 +122,8 @@
   // Engeller: belirgin bir kenar ışığı (üst ve sağ kenar parlak, sol kenar hafif) + koyu gövde.
   // Arka plandaki süslerden ayrışsınlar diye çizimde ayrıca arkalarına yumuşak bir ışıma konur.
   const RIM = 'rgba(255,238,206,0.92)', RIM2 = 'rgba(255,238,206,0.45)';
-  function withRim(w, h, dens, drawShape) {
-    const pad = 8;
+  function withRim(w, h, dens, drawShape, pad) {
+    pad = pad || 8;
     const c = U.canvas((w + pad * 2) * dens, (h + pad * 2) * dens), x = c.getContext('2d');
     x.setTransform(dens, 0, 0, dens, pad * dens, (h + pad) * dens);
     x.save(); x.translate(-1.6, -1.2); x.fillStyle = RIM2; x.strokeStyle = RIM2; drawShape(x, true); x.restore();
@@ -331,7 +331,7 @@
 
   // Platformlar: üstüne çıkılabilen düz yüzeyli araçlar. h = üst yüzey yüksekliği.
   A.PLAT = {
-    cart: { w: 230, h: 66, draw(x, rim) {
+    cart: { w: 230, h: 66, pad: 76, draw(x, rim) {
       x.beginPath(); x.rect(0, -66, 230, 12); for (let i = 0; i < 9; i++) x.rect(4 + i * 26, -80, 3, 14); x.rect(0, -82, 230, 3);
       x.moveTo(226, -60); x.lineTo(300, -40); x.lineTo(300, -36); x.lineTo(226, -54); x.closePath(); x.fill();
       P.wheel(x, 50, -26, 26, { spokes: 8 }); P.wheel(x, 180, -26, 26, { spokes: 8 });
@@ -358,11 +358,12 @@
   };
 
   const obsCache = {};
-  A.obsSprite = function (type, dens) {
-    const key = type + '@' + dens.toFixed(2);
+  // plat: platform çizimi istenir (engel ve platform adları çakışabilir: 'cart')
+  A.obsSprite = function (type, dens, plat) {
+    const key = (plat ? 'plat:' : '') + type + '@' + dens.toFixed(2);
     if (obsCache[key]) return obsCache[key];
-    const def = A.OBS[type] || A.PLAT[type];
-    const sp = withRim(def.w, def.h, dens, (x, rim) => def.draw(x, rim, U.rng(31)));
+    const def = plat ? A.PLAT[type] : A.OBS[type];
+    const sp = withRim(def.w, def.h, dens, (x, rim) => def.draw(x, rim, U.rng(31)), def.pad);
     obsCache[key] = sp;
     return sp;
   };

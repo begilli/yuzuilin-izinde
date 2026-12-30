@@ -552,7 +552,7 @@
     // platformlar
     G.plats.forEach((pl) => {
       if (pl.x > vis1 || pl.x + pl.w < vis0) return;
-      const sp = A.obsSprite(pl.type, dens);
+      const sp = A.obsSprite(pl.type, dens, true);
       ctx.drawImage(sp.c, X(pl.x - sp.pad), gy + (-sp.h - sp.pad) * k, (sp.w + sp.pad * 2) * k, (sp.h + sp.pad * 2) * k);
     });
     // engeller
