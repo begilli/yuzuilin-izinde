@@ -537,7 +537,7 @@
     G.tut = null;
     // eğitim engellerini, ışıklarını ve çukurunu kaldır; normal üretime geç
     const p = G.player;
-    G.obs = G.obs.filter((o) => !o.tut && o.x < p.x);
+    G.obs = G.obs.filter((o) => !o.tut && o.x + o.w < p.x - HIT_W);
     G.lights = G.lights.filter((l) => l.x < p.x);
     if (T.pit && T.pit.x1 > p.x - 40) {
       for (let i = 0; i < G.segs.length - 1; i++) {
