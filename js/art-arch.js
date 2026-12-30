@@ -519,6 +519,7 @@
       ctx.beginPath(); ctx.moveTo(x - w / 2 - 6, colTop - entH); ctx.lineTo(x, colTop - entH - pedH); ctx.lineTo(x + w / 2 + 6, colTop - entH); ctx.closePath(); ctx.fill();
     }
     if (o.attic) { ctx.beginPath(); ctx.rect(x - w * 0.35, colTop - entH - h * 0.14, w * 0.7, h * 0.14); ctx.fill(); }
+    if (o.domeTop) { ctx.beginPath(); ctx.rect(x - w * 0.22, colTop - entH - pedH, w * 0.44, pedH); ctx.fill(); }
     if (o.domeTop) P.dome(ctx, x, colTop - entH - (pedH || 0) + 2, w * 0.18, { drum: w * 0.06, alem: false });
     // iç boşluk (sütun arası karanlık + ışık)
     const save = ctx.fillStyle;

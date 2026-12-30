@@ -510,7 +510,7 @@
     for (let x = 100 + r() * 100; x < W - 100; x += U.lerp(300, 440, r())) {
       const k = r();
       if (k < 0.32) P.streetLamp(c, em, x, 0, year < 1960 ? 120 : 150, year < 1960 ? 'gas' : year < 2002 ? 'modern' : 'led');
-      else if (k < 0.62) { if (year >= 1960 && r() < 0.7) P.palm(c, x, 0, U.lerp(170, 230, r()), r); else if (r() < 0.5) P.umbrellaPine(c, x, 0, U.lerp(130, 170, r()), r); else P.broadTree(c, x, 0, U.lerp(150, 200, r()), r); }
+      else if (k < 0.62) { if (year >= 1960 && r() < 0.7) P.palm(c, x, 0, U.lerp(170, 230, r()), r); else if (r() < 0.5) P.umbrellaPine(c, A.icte(x, W), 0, U.lerp(130, 170, r()), r); else P.broadTree(c, A.icte(x, W), 0, U.lerp(150, 200, r()), r); }
       else if (k < 0.8) P.cypress(c, x, 0, U.lerp(180, 240, r()), r);
       else P.person(c, x, 0, 74, { pose: r.pick(['stand', 'stand2', 'walk1']), hat: r.weighted(P.eraHats(year, 'm')), dir: r.sign() });
     }

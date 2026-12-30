@@ -862,6 +862,8 @@
     ctx.textBaseline = o.base || 'alphabetic';
     if (o.color) ctx.fillStyle = o.color;
     if (o.spacing && 'letterSpacing' in ctx) ctx.letterSpacing = o.spacing + 'px';
+    // maxW: yazı bu genişliğe sığmıyorsa küçülür (yazı tipi cihazdan cihaza değişir)
+    if (o.maxW) { const tw = ctx.measureText(str).width; if (tw > o.maxW) ctx.font = (o.weight || '700') + ' ' + (size * o.maxW / tw) + 'px ' + (o.font || 'Georgia, "Times New Roman", serif'); }
     ctx.fillText(str, x, y);
     ctx.restore();
   };

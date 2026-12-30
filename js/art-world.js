@@ -30,6 +30,9 @@
     xs.forEach((x) => P.utilityPole(c, x, 0, h));
     return xs;
   }
+  // geniş taçlı ağaç parça kenarında kesilmesin
+  const icte = (x, W) => U.clamp(x, 170, W - 170);
+  A.icte = icte;
   NEAR.rural = function (c, em, r, W, era) {
     const poles = wiresAndPoles(c, r, W, 170);
     for (let i = 0; i < poles.length - 1; i++) { P.wire(c, poles[i] - 20, -160, poles[i + 1] - 20, -160, 16, 0.8); P.wire(c, poles[i] + 20, -160, poles[i + 1] + 20, -160, 16, 0.8); }
@@ -37,8 +40,8 @@
       const x = U.lerp(100, W - 100, r()), k = r();
       // yalnızca uzun öğeler: alçak çit/saman yığını gibi engele benzeyen siluetler oyuncuyu yanıltıyordu
       if (k < 0.5) P.poplar(c, x, 0, U.lerp(180, 260, r()), r);
-      else if (k < 0.8) P.bareTree(c, x, 0, U.lerp(140, 200, r()), r);
-      else P.broadTree(c, x, 0, U.lerp(150, 210, r()), r);
+      else if (k < 0.8) P.bareTree(c, icte(x, W), 0, U.lerp(140, 200, r()), r);
+      else P.broadTree(c, icte(x, W), 0, U.lerp(150, 210, r()), r);
     }
     if (r() < 0.25) P.cat(c, r() * W, 0, 1.6, { dir: r.sign() });
     P.grass(c, 0, W, 0, 14, r, 0.25);
@@ -47,7 +50,7 @@
     for (let x = 100 + r() * 100; x < W - 100; x += U.lerp(330, 460, r())) {
       const k = r();
       if (k < 0.42) P.streetLamp(c, em, x, 0, 120, 'gas');
-      else if (k < 0.8) P.tree(c, x, 0, U.lerp(180, 240, r()), r.pick(['broad', 'poplar', 'cypress']), r);
+      else if (k < 0.8) P.tree(c, icte(x, W), 0, U.lerp(180, 240, r()), r.pick(['broad', 'poplar', 'cypress']), r);
       else P.person(c, x, 0, 74, { pose: r.pick(['stand', 'stand2']), hat: r.weighted(P.eraHats(era.from + 5, 'm')), coat: era.from < 1960 ? 'long' : null, dir: r.sign() });
     }
     if (r() < 0.3) P.cat(c, r() * W, 0, 1.6, { dir: r.sign() });
@@ -57,7 +60,7 @@
     for (let x = 100 + r() * 100; x < W - 100; x += U.lerp(300, 440, r())) {
       const k = r();
       if (k < 0.38) P.streetLamp(c, em, x, 0, 150, 'modern');
-      else if (k < 0.6) P.tree(c, x, 0, U.lerp(170, 230, r()), 'broad', r);
+      else if (k < 0.6) P.tree(c, icte(x, W), 0, U.lerp(170, 230, r()), 'broad', r);
       else if (k < 0.78) P.car(c, em, x, 0, 120, era.from < 1980 ? r.pick(['anadol', 'murat']) : r.pick(['murat', 'sahin', 'taxi']), { dir: r.sign(), lights: false });
       else if (k < 0.9) { c.beginPath(); c.rect(x - 2, -150, 4, 150); c.rect(x - 20, -150, 40, 30); c.fill(); }
       else P.person(c, x, 0, 74, { pose: r.pick(['stand', 'stand2', 'walk1']), hat: r.weighted(P.eraHats(era.from + 5, 'm')), dir: r.sign() });
@@ -68,7 +71,7 @@
     for (let x = 100 + r() * 100; x < W - 100; x += U.lerp(300, 440, r())) {
       const k = r();
       if (k < 0.38) P.streetLamp(c, em, x, 0, 160, 'led');
-      else if (k < 0.62) P.tree(c, x, 0, U.lerp(160, 220, r()), r.pick(['broad', 'young']), r);
+      else if (k < 0.62) P.tree(c, icte(x, W), 0, U.lerp(160, 220, r()), r.pick(['broad', 'young']), r);
       else if (k < 0.8) P.car(c, em, x, 0, 124, 'modern', { dir: r.sign(), lights: false });
       else if (k < 0.9) { c.beginPath(); c.rect(x - 1.5, -120, 3, 120); P.rrect(c, x - 14, -150, 28, 30, 3); c.fill(); }
       else P.person(c, x, 0, 74, { pose: r.pick(['stand', 'phone', 'walk1']), hat: r.weighted(P.eraHats(2015, 'm')), hold: r() < 0.3 ? 'phone' : null, em: em, dir: r.sign() });
@@ -78,7 +81,7 @@
   NEAR.meadow = function (c, em, r, W) {
     for (let x = 100 + r() * 100; x < W - 100; x += U.lerp(320, 480, r())) {
       if (r() < 0.6) P.youngTree(c, x, 0, U.lerp(90, 140, r()), r);
-      else P.broadTree(c, x, 0, U.lerp(150, 210, r()), r);
+      else P.broadTree(c, icte(x, W), 0, U.lerp(150, 210, r()), r);
     }
     P.grass(c, 0, W, 0, 22, r, 0.4);
     // çiçekler
@@ -370,7 +373,7 @@
 
   // ------------------------------------------------------------- ön plan
   A.FG = {
-    grass(x, r) { P.grass(x, -40, 260, 0, 120, r, 0.7); },
+    grass(x, r) { P.grass(x, 0, 220, 0, 120, r, 0.7); },
     reeds(x, r) { x.save(); x.lineWidth = 3; x.lineCap = 'round'; for (let i = 0; i < 14; i++) { const px = r() * 160, h = U.lerp(120, 260, r()); x.beginPath(); x.moveTo(px, 0); x.quadraticCurveTo(px + 10, -h * 0.5, px + U.lerp(-20, 30, r()), -h); x.stroke(); x.beginPath(); x.ellipse(px + 5, -h * 0.9, 4, 14, 0.2, 0, TAU); x.fill(); } x.restore(); },
     post(x, r) { x.beginPath(); x.rect(40, -340, 22, 360); x.fill(); P.grass(x, 0, 120, 0, 60, r, 0.5); },
     fencepost(x, r) { x.beginPath(); x.rect(20, -170, 16, 190); x.rect(120, -150, 14, 170); x.fill(); x.lineWidth = 2; x.beginPath(); x.moveTo(0, -120); x.quadraticCurveTo(80, -100, 160, -110); x.moveTo(0, -70); x.quadraticCurveTo(80, -55, 160, -60); x.stroke(); P.grass(x, -20, 180, 0, 50, r, 0.4); },

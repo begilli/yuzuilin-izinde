@@ -50,11 +50,11 @@ html, body {
   -webkit-text-size-adjust: 100%;
 }
 body { font-family: var(--body); font-size: 14px; }
-#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ink); }
-#touch { position: fixed; inset: 0; z-index: 1; }
-#ui { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+#game { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100%; height: 100%; display: block; background: var(--ink); }
+#touch { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 1; }
+#ui { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 2; pointer-events: none; }
 #ui button { pointer-events: auto; }
-.screen { position: absolute; inset: 0; pointer-events: auto; }
+.screen { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; pointer-events: auto; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; }
 button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
@@ -62,7 +62,7 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
 
 /* ------------------------------------------------------------------ HUD */
 #hud {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   padding: calc(14px + var(--sa-t)) calc(16px + var(--sa-r)) 0 calc(18px + var(--sa-l));
   display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
   pointer-events: none;
@@ -80,6 +80,11 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
 .stat small { color: var(--paper-3); }
 .stat .ico svg { width: 14px; height: 14px; display: block; fill: #ffd98a; filter: drop-shadow(0 0 5px rgba(255, 210, 120, 0.7)); }
 
+/* görünümü büyütmeden dokunma alanını genişletir (parmak için ~44–48 px) */
+.iconbtn, .donate, .primary, .ghost { position: relative; }
+.iconbtn::after, .donate::after, .primary::after, .ghost::after { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; }
+.donate::after { top: -8px; bottom: -12px; }
+.ghost.small::after { top: -8px; bottom: -8px; }
 .iconbtn {
   width: 40px; height: 40px; display: grid; place-items: center; flex: none;
   background: rgba(13, 12, 11, 0.45); border: 1px solid var(--line); border-radius: 50%;
@@ -110,12 +115,12 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
 /* ------------------------------------------------------------------- menü */
 #menu { display: flex; align-items: stretch; }
 #menu::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(10, 9, 8, 0.88) 0%, rgba(10, 9, 8, 0.66) 34%, rgba(10, 9, 8, 0.1) 64%, rgba(10, 9, 8, 0) 80%);
 }
 .menu-inner {
   position: relative; box-sizing: border-box;
-  width: min(500px, 100%);
+  width: min(560px, 100%);
   display: flex; flex-direction: column; justify-content: center; justify-content: safe center; gap: clamp(10px, 2.3vh, 22px);
   padding: calc(22px + var(--sa-t)) 24px calc(20px + var(--sa-b)) calc(clamp(20px, 5vw, 72px) + var(--sa-l));
   overflow-y: auto; scrollbar-width: none;
@@ -179,7 +184,7 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
 .menu-tools { position: absolute; top: calc(14px + var(--sa-t)); right: calc(16px + var(--sa-r)); display: flex; gap: 8px; }
 
 /* ------------------------------------------------------------ modallar */
-.modal { display: grid; place-items: center; background: rgba(8, 7, 6, 0.5); padding: 16px; box-sizing: border-box; }
+.modal { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; background: rgba(8, 7, 6, 0.5); padding: 16px; box-sizing: border-box; }
 .card {
   width: min(440px, 100%); box-sizing: border-box;
   background: var(--glass); border: 1px solid var(--line); border-radius: 8px;
@@ -189,7 +194,7 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
 }
 .eyebrow { font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--paper-3); }
 .card-text { margin: 8px 0 16px; color: var(--paper-2); line-height: 1.5; text-wrap: pretty; }
-.over-year { font-family: var(--display); font-weight: 700; font-size: clamp(64px, 17vh, 124px); line-height: 0.9; letter-spacing: 0.01em; margin-top: 6px; font-variant-numeric: lining-nums; }
+.over-year { font-family: var(--display); font-weight: 700; font-size: min(clamp(64px, 17vh, 124px), 24vw); line-height: 0.9; letter-spacing: 0.01em; margin-top: 6px; font-variant-numeric: lining-nums; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 12px; }
 .stats div { border-top: 1px solid var(--line); padding-top: 8px; min-width: 0; }
 .stats b { display: block; font-family: var(--mono); font-weight: 500; font-size: clamp(15px, 2.6vh, 19px); font-variant-numeric: tabular-nums; }
@@ -224,10 +229,10 @@ kbd { font-family: var(--mono); font-weight: 500; font-size: 0.92em; padding: 0 
   padding: 8px 14px; border-radius: 999px; font-size: 12px; color: var(--paper-2);
   background: rgba(12, 11, 10, 0.7); border: 1px solid var(--line); white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
 }
-#fade { position: fixed; inset: 0; z-index: 9; background: #000; opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
+#fade { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 9; background: #000; opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
 #fade.on { opacity: 1; }
 body:not(.ready) #ui { opacity: 0; }
-.nojs { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; color: var(--paper); }
+.nojs { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; display: grid; place-items: center; margin: 0; color: var(--paper); }
 
 /* Kısa yatay ekranlar (telefon yatay) */
 @media (max-height: 520px) and (orientation: landscape) {
@@ -242,7 +247,7 @@ body:not(.ready) #ui { opacity: 0; }
   .char canvas { width: 54px; height: 66px; flex: none; }
   .era-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .era-list::-webkit-scrollbar { display: none; }
-  .era-chip { flex: 0 0 auto; padding: 5px 10px; }
+  .era-chip { flex: 0 0 auto; padding: 9px 11px; }
   .start-row { flex-direction: row; align-items: center; gap: 14px; }
   .start-btns { flex: none; flex-wrap: nowrap; }
   .menu-foot { flex: 1 1 0; min-width: 0; }
@@ -253,6 +258,8 @@ body:not(.ready) #ui { opacity: 0; }
   #toast .t-y { font-size: 26px; }
   .menu-foot .keys { display: none; }
   .iconbtn { width: 34px; height: 34px; }
+  .iconbtn::after { top: -7px; bottom: -7px; }
+  #btnPause::after { left: -7px; right: -7px; }
   /* Kart, zıplama yayını kapatmasın diye sağ üste, HUD'un altına yaslanır */
   #tut { top: calc(60px + var(--sa-t)); left: auto; right: calc(16px + var(--sa-r)); transform: none; max-width: min(54vw, 440px); }
   .tut-card { padding: 10px 16px 10px 12px; gap: 12px; }
@@ -264,6 +271,12 @@ body:not(.ready) #ui { opacity: 0; }
   .card-text { margin: 4px 0 8px; }
   .stats { margin-bottom: 6px; }
   .best { margin-bottom: 10px; }
+}
+
+/* çok kısa yatay ekran (eski küçük telefonlar): menü kaydırmadan sığsın */
+@media (max-height: 340px) and (orientation: landscape) {
+  .menu-inner { gap: 6px; padding-top: calc(8px + var(--sa-t)); padding-bottom: calc(8px + var(--sa-b)); }
+  .era-chip { padding: 5px 10px; }
 }
 
 /* Orta yükseklikte yatay ekranlar (büyük telefonlar, küçük tabletler): menü taşmasın */
@@ -282,7 +295,11 @@ body:not(.ready) #ui { opacity: 0; }
 /* Dikey ekranlar */
 @media (orientation: portrait) {
   #menu::before { background: linear-gradient(180deg, rgba(10, 9, 8, 0.2) 0%, rgba(10, 9, 8, 0.55) 36%, rgba(10, 9, 8, 0.92) 70%); }
-  .menu-inner { justify-content: flex-end; width: 100%; padding-left: calc(20px + var(--sa-l)); padding-right: calc(20px + var(--sa-r)); }
+  /* içerik altta durur; sığmazsa en üstüne kadar kaydırılabilir (flex-end ile üstü kesiliyordu) */
+  .menu-inner { justify-content: flex-start; width: 100%; padding-top: calc(66px + var(--sa-t)); padding-left: calc(20px + var(--sa-l)); padding-right: calc(20px + var(--sa-r)); }
+  .logo { margin-top: auto; }
+  /* "telefonu çevir" ipucu menünün üstüne binmesin: sağ üstteki düğmelerin yanındaki boş şeritte */
+  #rotate { left: calc(16px + var(--sa-l)); right: calc(120px + var(--sa-r)); top: calc(14px + var(--sa-t)); transform: none; max-width: none; padding: 5px 14px; border-radius: 14px; white-space: normal; line-height: 1.3; }
   .start-row { align-items: stretch; width: 100%; }
   .start-btns { width: 100%; }
   .start-btns .primary { flex: 1 1 auto; }
@@ -290,13 +307,25 @@ body:not(.ready) #ui { opacity: 0; }
   #toast { bottom: auto; top: calc(68% + 22px); }
 }
 
+/* dikey telefon: dönemler tek satırda yana kayar, menü bir ekrana sığar */
+@media (orientation: portrait) and (max-height: 860px) {
+  .era-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .era-list::-webkit-scrollbar { display: none; }
+  .era-chip { flex: 0 0 auto; padding: 9px 12px; }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .tagline { display: none; }
+  .char canvas { height: 84px; }
+}
+@media (max-width: 340px) { #rotate { right: calc(104px + var(--sa-r)); padding: 4px 11px; font-size: 11px; } }
+
 body:not([data-screen="menu"]) #rotate { display: none; }
 /* duraklatma kartının altında eğitim yönergesi görünmesin; devam edince geri gelir */
 body[data-screen="pause"] #tut, body[data-screen="pause"] #btnSkipTut { display: none; }
 @media (hover: none) { .menu-foot .keys { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  #toast, .card, .menu-inner, .tut-card, .tut-icon { transition: none; animation: none; }
+  #toast, .card, .menu-inner, .tut-card, .tut-icon, #tut.wait .tut-icon, #hudLives.hit .heart:not(.lost) svg { transition: none; animation: none; }
 }
 
 /* ------------------------------------------------------- test sürümü paneli */
@@ -328,5 +357,5 @@ body.debug #btnSkipTut { display: none; }
   #dbg .dbg-sel { padding: 3px; font-size: 10px; }
   #dbg .dbg-info { line-height: 1.4; }
 }
-@media (max-width: 520px) { #dbg { max-width: calc(100vw - 20px); } }
+@media (max-width: 520px) { #dbg { top: calc(60px + var(--sa-t)); max-width: calc(100vw - 20px); } }
 

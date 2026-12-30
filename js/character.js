@@ -100,7 +100,7 @@
   Chain.prototype.reset = function (ax, ay) {
     for (let i = 0; i < this.n; i++) { this.p[i][0] = ax - i * this.len; this.p[i][1] = ay + i * 0.5; this.q[i][0] = this.p[i][0]; this.q[i][1] = this.p[i][1]; }
   };
-  Chain.prototype.step = function (ax, ay, dt, fx, fy, damp, t, flutter) {
+  Chain.prototype.step = function (ax, ay, dt, fx, fy, damp, t, flutter, floor) {
     const p = this.p, q = this.q;
     p[0][0] = ax; p[0][1] = ay; q[0][0] = ax; q[0][1] = ay;
     const dt2 = dt * dt;
@@ -120,6 +120,8 @@
         if (i === 1) { b[0] -= dx * diff; b[1] -= dy * diff; }
         else { a[0] += dx * diff * 0.5; a[1] += dy * diff * 0.5; b[0] -= dx * diff * 0.5; b[1] -= dy * diff * 0.5; }
       }
+      // yere yatan karakterin atkısı ve saçı zeminin altına sarkmasın
+      if (floor !== undefined) for (let i = 1; i < this.n; i++) if (p[i][1] > floor) p[i][1] = floor;
       p[0][0] = ax; p[0][1] = ay;
     }
   };
@@ -133,6 +135,7 @@
     this.flipT = -1;
     this.squash = 0;
     this.deadT = -1;
+    this.lieY = 0; // ölünce gövdenin yere inmesi (yalnızca ayağı yerdeyken; çukurda değil)
     this.blinkT = 2.5;
     this.blinking = 0;
     this.scarf = new Chain(10, 5.2);
@@ -210,12 +213,14 @@
     const gust = s.idle ? 1 + 0.45 * Math.sin(this.t * 0.9) + 0.25 * Math.sin(this.t * 2.3) : 1;
     const wind = (s.idle ? -1050 * gust : -(speed * 3.2 + 260)) * (s.dead ? 0.2 : 1);
     const fy = 900 - U.clamp(accY, -9000, 9000) * 0.55;
+    this.lieY = s.dead && s.ground ? U.damp(this.lieY, this.lieDrop(), 9, dt) : s.dead ? this.lieY : 0;
+    const floor = this.deadT >= 0 && s.ground ? -2 - this.lieY : undefined;
     const nk = this.anchors();
     if (!this.inited) { this.scarf.reset(nk.scarf[0], nk.scarf[1]); this.hair.reset(nk.hair[0], nk.hair[1]); this.inited = true; }
     const sub = dt > 1 / 50 ? 2 : 1;
     for (let i = 0; i < sub; i++) {
-      this.scarf.step(nk.scarf[0], nk.scarf[1], dt / sub, wind, fy, 0.96, this.t, speed > 50 ? 5200 : 2600);
-      this.hair.step(nk.hair[0], nk.hair[1], dt / sub, wind * 0.75, fy * 1.25, 0.94, this.t, speed > 50 ? 2200 : 900);
+      this.scarf.step(nk.scarf[0], nk.scarf[1], dt / sub, wind, fy, 0.96, this.t, speed > 50 ? 5200 : 2600, floor);
+      this.hair.step(nk.hair[0], nk.hair[1], dt / sub, wind * 0.75, fy * 1.25, 0.94, this.t, speed > 50 ? 2200 : 900, floor);
     }
     this.coatTail = U.damp(this.coatTail, U.clamp(speed / 600, 0, 1) + (s.ground ? 0 : 0.4), 5, dt);
   };
@@ -300,7 +305,8 @@
     }
     if (this.deadT >= 0) {
       const k = U.easeOutCubic(Math.min(1, this.deadT / 0.6));
-      const lie = { tl: 0.1, hd: 0.2, tn: 0.25, kn: 0.6, tf: -0.1, kf: 0.4, an: 0.9, en: 0.3, af: 1.4, ef: 0.2, bob: 0, rot: 0, hw: 0, fw: 0 };
+      // yüzükoyun, kollar öne uzanmış
+      const lie = { tl: 0.06, hd: -0.12, tn: 0.1, kn: 0.2, tf: -0.06, kf: 0.14, an: 2.55, en: 0.5, af: 2.9, ef: 0.25, bob: 0, rot: 0, hw: 0, fw: 0 };
       p = mixPose(p, lie, k);
       p.rot = (p.rot || 0) + k * 1.45;
     }
@@ -352,6 +358,17 @@
     return { hip: hip, sh: sh, head: head, ha: ha, legs: legs, arms: arms, tl: tl, rot: p.rot || 0 };
   };
 
+  // Dönmüş gövdenin en alt noktasının zemine uzaklığı: yatan karakter bu kadar aşağı iner
+  Character.prototype.lieDrop = function () {
+    const sk = this.skeleton(), cx = sk.hip[0], cy = sk.hip[1] - 12, sn = Math.sin(sk.rot), cs = Math.cos(sk.rot);
+    let low = -1e9;
+    const at = (q, r) => { low = Math.max(low, cy + (q[0] - cx) * sn + (q[1] - cy) * cs + r); };
+    at(sk.head, R.headR); at(sk.sh, 8); at(sk.hip, 7);
+    sk.legs.forEach((l) => { at(l.k, 5); at(l.a, 10.5); });
+    sk.arms.forEach((a) => { at(a.e, 3.4); at(a.w, 3.4); });
+    return Math.max(0, -low);
+  };
+
   Character.prototype.anchors = function () {
     const sk = this.skeleton();
     const nx = sk.sh[0] - Math.sin(sk.tl) * -2 - 3, ny = sk.sh[1] - 1;
@@ -397,6 +414,7 @@
     ctx.translate(x, y);
     if (o.dir === -1) ctx.scale(-1, 1);
     ctx.scale(sc, sc);
+    if (this.lieY) ctx.translate(0, this.lieY);
     if (this.squash > 0) { const k = this.squash * 0.16; ctx.scale(1 + k * 0.5, 1 - k); }
     if (sk.rot) { const cx = sk.hip[0], cy = sk.hip[1] - 12; ctx.translate(cx, cy); ctx.rotate(sk.rot); ctx.translate(-cx, -cy); }
     if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;

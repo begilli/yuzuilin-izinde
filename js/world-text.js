@@ -24,6 +24,9 @@
   function font(ctx, weight, size, fam) { ctx.font = weight + ' ' + size + 'px ' + fam; }
   function spacing(ctx, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
 
+  // Türkçe büyük harf: i→İ, ı→I (tarayıcının dil desteğine bağlı kalmadan)
+  function upperTR(s) { return s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase(); }
+
   // Satır kırma: boşluklardan; sığmayan uzun sözcükler tire ya da uzun çizgiden bölünür
   // ("Çaldıran-Muradiye" → "Çaldıran-" / "Muradiye")
   function wrap(ctx, text, maxW) {
@@ -31,7 +34,8 @@
     const words = [];
     raw.forEach((w) => {
       if (ctx.measureText(w).width <= maxW || !/[-–]/.test(w)) { words.push(w); return; }
-      const parts = w.split(/(?<=[-–])/);
+      // (geriye bakan düzenli ifade kullanılmaz: eski Safari ve WebView'de dosyanın tamamı yüklenmezdi)
+      const parts = w.match(/[^-–]*[-–]|[^-–]+$/g) || [w];
       parts.forEach((p) => words.push(p));
     });
     const lines = [];
@@ -67,6 +71,8 @@
     const sz = { meta: 14 * sb, year: 90 * s, title: 36 * s, body: 17.5 * sb };
     const lh = { title: sz.title * 1.16, body: sz.body * 1.48 };
     const pad = 48 * Math.max(s, sb);
+    // perdenin söndüğü pay: tuval bu kadar taşar ki yumuşak kenar kesilmesin (w, h, pad ölçüleri değişmez)
+    const m = Math.ceil(pad * 0.9);
     // ölçüm
     font(scratch, '600', sz.meta, F.mono); spacing(scratch, sz.meta * 0.16);
     const metaW = scratch.measureText(meta).width;
@@ -89,8 +95,8 @@
     const h = Math.ceil(yBody0 + (bLines.length - 1) * lh.body + sz.body * 0.28 + pad);
 
     const make = (dark) => {
-      const c = U.canvas(Math.ceil(w * d), Math.ceil(h * d)), x = c.getContext('2d');
-      x.setTransform(d, 0, 0, d, 0, 0);
+      const c = U.canvas(Math.ceil((w + m * 2) * d), Math.ceil((h + m * 2) * d)), x = c.getContext('2d');
+      x.setTransform(d, 0, 0, d, m * d, m * d);
       x.textBaseline = 'alphabetic';
       // perde: gölge hilesiyle bulanık dikdörtgen (dikdörtgenin kendisi tuvalin dışında kalır).
       // Yazının çevresine taşan, yumuşak kenarlı ve yeterince örtücü bir panel: arkadaki sahne ve
@@ -127,7 +133,7 @@
       bLines.forEach((l, i) => x.fillText(l, pad, yBody0 + i * lh.body));
       return c;
     };
-    return { light: make(false), dark: make(true), w: w, h: h, pad: pad };
+    return { light: make(false), dark: make(true), w: w, h: h, pad: pad, m: m };
   };
 
   // Yıl işareti: uzak tepelerin sırtında duran dev rakamlar.
@@ -139,7 +145,7 @@
     font(scratch, '700', sz, F.display);
     const yw = scratch.measureText(String(year)).width;
     let nw = 0;
-    if (eraName) { font(scratch, '600', nsz, F.mono); spacing(scratch, nsz * 0.3); nw = scratch.measureText(eraName.toUpperCase()).width; spacing(scratch, 0); }
+    if (eraName) { font(scratch, '600', nsz, F.mono); spacing(scratch, nsz * 0.3); nw = scratch.measureText(upperTR(eraName)).width; spacing(scratch, 0); }
     const pad = 24;
     const top = (eraName ? nsz * 2.1 : 0) + pad;
     const base = top + sz * 0.79; // taban çizgisi (rakamlar düz hizalı, yüksekliği ≈ 0,78 em)
@@ -154,7 +160,7 @@
       x.fillStyle = light ? 'rgba(244,234,214,0.66)' : '#312f2c';
       if (eraName) {
         font(x, '600', nsz, F.mono); spacing(x, nsz * 0.3);
-        x.fillText(eraName.toUpperCase(), w / 2, top - nsz * 1.05);
+        x.fillText(upperTR(eraName), w / 2, top - nsz * 1.05);
         spacing(x, 0);
       }
       font(x, '700', sz, F.display);
