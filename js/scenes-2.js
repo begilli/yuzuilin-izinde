@@ -508,7 +508,7 @@
       S.ctx.fillRect(300, -200, 8, 200); S.ctx.fillRect(900, -200, 8, 200);
       P.banknote(S.ctx, 304, -270, 330, 150, '1.000.000', { paper: '#8f8778', ink: '#3b352b' });
       P.banknote(S.ctx, 904, -270, 330, 150, '1 YTL', { paper: '#a6a08f', ink: '#2e3a33' });
-      P.text(S.ctx, 'TL', 420, -210, 22, { color: '#3b352b', weight: '800' });
+      P.text(S.ctx, 'TL', 420, -221, 22, { color: '#3b352b', weight: '800' });
       S.anim(function (c, t) {
         for (let i = 0; i < 6; i++) {
           const u = ((t * 0.16 + i / 6) % 1);
