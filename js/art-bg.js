@@ -8,6 +8,7 @@
      istanbul Tarihî yarımada, Boğaz, köprüler, gökdelenler
      sanayi   Fabrikalar, demiryolu, liman vinçleri
      sahil    Deniz kıyısı: burunlar, tekneler, karşı kıyıda dağlar
+     karadeniz Karadeniz kıyısı: sahil ile aynı, palmiye yerine yapraklı ağaç ve fıstık çamı
      dogu     Doğu ve Güneydoğu'nun dağları, taş evler
      gelecek  Rüzgâr türbinleri, yeşil kuleler
    Tepe çizgisi her katmanda dekordan bağımsız ve dünya koordinatında süreklidir:
@@ -443,19 +444,22 @@
       if (r() < 0.4) { const x = inner(r, W, 40); lighthouse(c, em, x, at(s, x), 46); }
       if (y >= 2008 && r() < 0.6) for (let i = 0; i < 3; i++) { const x = inner(r, W, 50), b = at(s, x); P.windTurbineBase(c, x, b, 60); P.windTurbineBlades(c, x, b - 62, 60, r() * TAU); }
     },
-    mid(c, em, r, W, y, gx) {
+    mid(c, em, r, W, y, gx, palmiyesiz) {
       const s = terrain(c, 'mid', W, gx, r, { flat: edgeFlat(W, 120, 300), sea: 6 });
       const wv = water(c, s, W, r);
       if (wv) boats(c, em, wv[0], wv[1], y, r, 2 + Math.floor(r() * 3));
       // burunlarda kıyı evleri, çamlar, palmiyeler, deniz feneri
       const cape = (x0, x1) => {
         row(s, x0, x1, r, 4, (rr) => [U.lerp(26, 40, rr()), U.lerp(20, 30, rr())], (x, yy, w, h) => { if (s(x) < -6) { if (y >= 1975 && r() < 0.5) apt(c, em, x, yy, w * 1.2, r.int(3, 6), y, r); else P.house(c, em, x, yy, w, h, { floors: r() < 0.5 ? 2 : 1, lit: 0.4 }, r); } }, 4, 24);
-        for (let i = 0; i < 3; i++) { const x = U.lerp(x0, x1, r()); if (s(x) < -6) { const k = r(); if (y >= 1960 && k < 0.4) P.palm(c, x, at(s, x), U.lerp(50, 70, r()), r); else if (k < 0.75) P.umbrellaPine(c, x, at(s, x), U.lerp(50, 70, r()), r); else P.cypress(c, x, at(s, x), U.lerp(50, 80, r()), r); } }
+        for (let i = 0; i < 3; i++) { const x = U.lerp(x0, x1, r()); if (s(x) < -6) { const k = r(); if (palmiyesiz && k < 0.4) P.broadTree(c, x, at(s, x), U.lerp(46, 62, r()), r); else if (y >= 1960 && k < 0.4) P.palm(c, x, at(s, x), U.lerp(50, 70, r()), r); else if (k < 0.75) P.umbrellaPine(c, x, at(s, x), U.lerp(50, 70, r()), r); else P.cypress(c, x, at(s, x), U.lerp(50, 80, r()), r); } }
       };
       cape(36, 150); cape(W - 150, W - 36); // yapraklar ve çatılar parça kenarında kesilmesin
       if (r() < 0.5) { const x = r() < 0.5 ? U.lerp(40, 100, r()) : U.lerp(W - 100, W - 40, r()); if (s(x) < -8) lighthouse(c, em, x, at(s, x), 90); }
     },
   };
+
+  // Karadeniz kıyısında palmiye olmaz; gerisi sahil ile aynı
+  SET.karadeniz = { far: SET.sahil.far, mid(c, em, r, W, y, gx) { SET.sahil.mid(c, em, r, W, y, gx, true); } };
 
   // ============================================================== DOĞU (dağlar)
   SET.dogu = {
@@ -505,12 +509,12 @@
   };
 
   // ------------------------------------------------------------- yakın katman: kıyı
-  A.NEAR.coast = function (c, em, r, W, era, year) {
+  A.NEAR.coast = function (c, em, r, W, era, year, setting) {
     year = year || era.from + 5;
     for (let x = 100 + r() * 100; x < W - 100; x += U.lerp(300, 440, r())) {
       const k = r();
       if (k < 0.32) P.streetLamp(c, em, x, 0, year < 1960 ? 120 : 150, year < 1960 ? 'gas' : year < 2002 ? 'modern' : 'led');
-      else if (k < 0.62) { if (year >= 1960 && r() < 0.7) P.palm(c, x, 0, U.lerp(170, 230, r()), r); else if (r() < 0.5) P.umbrellaPine(c, A.icte(x, W), 0, U.lerp(130, 170, r()), r); else P.broadTree(c, A.icte(x, W), 0, U.lerp(150, 200, r()), r); }
+      else if (k < 0.62) { if (year >= 1960 && setting !== 'karadeniz' && r() < 0.7) P.palm(c, x, 0, U.lerp(170, 230, r()), r); else if (r() < 0.5) P.umbrellaPine(c, A.icte(x, W), 0, U.lerp(130, 170, r()), r); else P.broadTree(c, A.icte(x, W), 0, U.lerp(150, 200, r()), r); }
       else if (k < 0.8) P.cypress(c, x, 0, U.lerp(180, 240, r()), r);
       else P.person(c, x, 0, 74, { pose: r.pick(['stand', 'stand2', 'walk1']), hat: r.weighted(P.eraHats(year, 'm')), dir: r.sign() });
     }
@@ -523,7 +527,7 @@
     if (setting === 'gelecek' || year >= 2026.85) return 'meadow';
     if (setting === 'kirsal' || setting === 'dogu') return 'rural';
     if (setting === 'sanayi') return year < 1960 ? 'rural' : 'city';
-    if (setting === 'sahil') return 'coast';
+    if (setting === 'sahil' || setting === 'karadeniz') return 'coast';
     return year < 1960 ? 'town' : year < 2002 ? 'city' : 'modern';
   };
 

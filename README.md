@@ -131,7 +131,7 @@ Bütün olaylar [`js/timeline.js`](js/timeline.js) dosyasındaki `IZ.EVENTS` lis
 | `c` | Kategori: `S` siyasi, `T` toplumsal, `E` ekonomik, `D` doğal |
 | `t`, `x` | Başlık ve kısa açıklama (sahnenin içinde, arka plana yazılı olarak görünür) |
 | `s` | Arka plan sahnesi. Örnekler: `republic`, `school`, `train`, `factory`, `quake`, `flood`, `ballot`, `tanks`, `bridge`, `stadium`, `market`, `court`, `flags`, `generic`… (tam liste `js/scenes-1.js` ve `js/scenes-2.js` içinde; yanlış bir ad yazarsan denetim betiği var olanları listeler) |
-| `b` | Arka plan dekoru (isteğe bağlı): `kirsal`, `kent`, `ankara`, `istanbul`, `sanayi`, `sahil`, `dogu`, `gelecek`. Yazılmazsa sahneye göre seçilir (`IZ.SCENE_BG`). |
+| `b` | Arka plan dekoru (isteğe bağlı): `kirsal`, `kent`, `ankara`, `istanbul`, `sanayi`, `sahil`, `karadeniz`, `dogu`, `gelecek`. Yazılmazsa sahneye göre seçilir (`IZ.SCENE_BG`). |
 | `p` | Sahneye özel ayarlar (isteğe bağlı) |
 | `m` | Atmosfer: `day`, `dawn`, `dusk`, `overcast`, `mourning`, `night`, `winter`, `winternight`, `fire`, `festive`, `nightfest`, `quake`, `storm`, `eclipse`, `heat` |
 | `o` | Bu olay sırasında daha sık çıkacak engeller (isteğe bağlı), ör. `['sandbags']` |
