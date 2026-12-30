@@ -124,7 +124,7 @@ Kaydedip **Android paketi** işini yeniden çalıştırın. (Kimlikler girilmede
 - **Play Games Hizmetleri → Test kullanıcıları**: kendi Google hesabınızı ve test edenleri ekleyin. Play Games yapılandırması yayınlanana kadar yalnızca bu hesaplar oturum açabilir.
 - Her şey çalışınca **Play Games Hizmetleri → Kurulum ve yönetim → İncele ve yayınla** ile yapılandırmayı yayınlayın.
 
-**Oyunun içinde:** Oyun açılınca Play Games oturumu kendiliğinden açılır. Menüde sağ üstteki kupa simgesi ve oyun sonundaki **Liderlik tablosu** düğmesi tabloyu açar; her oyunun sonunda koşulan mesafe (metre) gönderilir. Oturum yoksa skor saklanır ve oturum açılınca gönderilir.
+**Oyunun içinde:** Oyun açılınca Play Games oturumu kendiliğinden açılır. Menüde sağ üstteki kupa simgesi ve oyun sonundaki **Liderlik tablosu** düğmesi tabloyu açar; oyun bitince ya da duraklatıp menüye dönünce koşulan mesafe (metre) gönderilir. Oturum yoksa en iyi skor saklanır ve oturum açılınca gönderilir.
 
 ---
 

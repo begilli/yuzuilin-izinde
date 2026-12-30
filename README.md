@@ -14,7 +14,7 @@ Soldan sağa akan, 2.5B görünümlü bir sonsuz koşu oyunu. Siluet karakterin 
 
 - **105 olay, 6 dönem ve gelecek, yaklaşık 2 saat 15 dakikalık yolculuk.** Her yıl ortalama 75 saniye sürer; 1920’den bugüne kesintisiz koşmak 2 saati aşar. Olaylar için 67 ayrı, tek tek tasarlanmış arka plan sahnesi var (anayasa kürsüsü, oylama panosu, Körfez Savaşı, devlet töreni, Karadeniz’de sondaj gemisi…). Dönem değiştikçe gökyüzü, renkler, film dokusu, şehir siluetleri ve engeller de değişir (sepya film → siyah beyaz → renkli → VHS → bugün); olayın ruhuna göre hava da değişir: kar, yağmur, sis, deprem tozu, yangın dumanı, bayram geceleri. Depremler sarsıntı efekti olmadan, bir anma olarak gösterilir.
 - **Sahneye yedirilmiş tarih.** Olayın yılı dev rakamlarla, başlığı ve açıklaması da büyük tipografiyle sahnenin katmanları arasına yazılır: en önde değil, en arkada da değil; uzak tepelerle yakın ağaçların arasında, onlarla birlikte akar. Yeni bir yıla girildiğinde o yıl, uzak tepelerin sırtında, tamamı okunacak büyüklükte dev rakamlarla belirir.
-- **Yere ve döneme göre değişen dekorlar.** Arka plan tek bir köy manzarası değil; olayın geçtiği yere göre değişir ve yıllar geçtikçe gelişir: Anadolu kırsalı (kerpiç köylerden traktöre, elektrik direklerinden güneş paneline), Anadolu kenti (kasabadan apartman ve gecekondulara, oradan TOKİ bloklarına ve kulelere), Ankara (kale, Cumhuriyet yapıları, Anıtkabir, Kocatepe, Atakule), İstanbul (tarihî yarımada, vapurlar, Boğaz köprüleri, gökdelenler), sanayi ve demiryolu, sahil, doğunun karlı dağları ve gelecek. Olaylar arasındaki uzun yollarda dönemine uygun yolculuk manzaraları geçer.
+- **Yere ve döneme göre değişen dekorlar.** Arka plan tek bir köy manzarası değil; olayın geçtiği yere göre değişir ve yıllar geçtikçe gelişir: Anadolu kırsalı (kerpiç köylerden traktöre, elektrik direklerinden güneş paneline), Anadolu kenti (kasabadan apartman ve gecekondulara, oradan TOKİ bloklarına ve kulelere), Ankara (kale, Cumhuriyet yapıları, Anıtkabir, Kocatepe, Atakule), İstanbul (tarihî yarımada, vapurlar, Boğaz köprüleri, gökdelenler), sanayi ve demiryolu, sahil, Karadeniz kıyısı, doğunun karlı dağları ve gelecek. Olaylar arasındaki uzun yollarda dönemine uygun yolculuk manzaraları geçer.
 - **Olay sahneleri ekranda uzun kalır ve yerinde durur.** Sahneler dünyaya sabitlenmiştir: zeminle ve öteki katmanlarla birlikte, kendi derinliklerine uygun hızla kayar; karakter yavaşlasa da (yas yürüyüşü) hızlansa da sahne asla kaymaz. Koşarken bir olayın sahnesi 15–25 saniye görünür; 8 saniyelik okuma molasının tamamı boyunca ekrandadır. Yürürken ve hızlı yürürken daha da uzun kalır.
 - **Okuma molası.** Bir olayın yazısı geldiğinde karakter koşmaya devam eder ama en az 5 saniye önüne hiç engel çıkmaz; yazıyı rahatça okursun. Moladan sonra engeller kolaydan zora doğru artar, bir sonraki olayda yine nefes alırsın. Oyun ilerledikçe her dalga bir tık daha zorlaşır ama hiçbir zaman aşırıya kaçmaz.
 - **Başlangıç eğitimi.** İlk oyunda her yeni engelin önünde zaman durur ve ne yapman gerektiği gösterilir; sen dokununca devam eder: zıplama, çift zıplama, basılı tutarak uzun zıplama, ışık toplama. İstersen “Eğitimi geç” diyebilir, menüdeki “Nasıl oynanır?” ile yeniden açabilirsin.
@@ -22,7 +22,7 @@ Soldan sağa akan, 2.5B görünümlü bir sonsuz koşu oyunu. Siluet karakterin 
 - **Bütün grafikler kodla çizilir.** Hiç görsel dosyası yok: siluetler, ışık, sis, ışık huzmeleri, havai fişekler, kar, yağmur ve duman Canvas 2D ile üretilir.
 - **Kendiliğinden oluşan müzik.** WebAudio ile makam dizilerinde (hicaz, nihavend, rast, uşşak, kürdi, hüseynî) çalınan, olayın ruhuna göre değişen müzik ve sesler.
 - **Web sürümü için kurulum, derleme ya da bağımlılık yok.** Düz HTML, CSS ve JavaScript. Telefonda, tablette ve bilgisayarda çalışır; yavaş cihazlarda görüntü kalitesini kendisi düşürür (yalnızca o oturum için; ayar saklanmaz).
-- **Android uygulaması ve Google Play Games liderlik tablosu.** Aynı oyun Capacitor ile Android uygulaması olarak paketlenir; oyun sonunda koşulan mesafe Play Games liderlik tablosuna gönderilir (aşağıda “Android uygulaması”).
+- **Android uygulaması ve Google Play Games liderlik tablosu.** Aynı oyun Capacitor ile Android uygulaması olarak paketlenir; koşulan mesafe Play Games liderlik tablosuna gönderilir (aşağıda “Android uygulaması”).
 
 ## Nasıl oynanır
 
@@ -34,6 +34,8 @@ Soldan sağa akan, 2.5B görünümlü bir sonsuz koşu oyunu. Siluet karakterin 
 | Duraklat | `P` ya da `Esc` | Sağ üstteki düğme |
 | Ses aç/kapat | `M` | Menüdeki ve duraklatma ekranındaki ses düğmesi |
 | Yeniden başla | `Enter` (oyun bitince) | “Yeniden koş” |
+
+Oyun sonu ekranı ilk 0,6 saniyede tuşlara ve dokunuşlara yanıt vermez; zıplamak için basarken sonucu atlamazsın.
 
 - **3 canın var.** Bir engele yandan çarpınca ya da çukura düşünce bir can gider; iki saniye kadar dokunulmaz olursun.
 - **Engellerin üstüne basabilirsin.** Zıplayıp bir engelin üstüne inersen can gitmez; üzerinde koşup öbür ucundan inersin.
@@ -69,8 +71,8 @@ Yayına yalnızca oyunun kendi dosyaları çıkar (`tools/build-www.mjs`, `_site
 
 Oyun, [Capacitor](https://capacitorjs.com) 8 ile Android uygulaması olarak paketlenir. Oyunun kodu aynıdır; yalnızca `js/platform.js` uygulamanın içinde devreye girer:
 
-- **Google Play Games liderlik tablosu:** Oyun açılınca Play Games oturumu kendiliğinden açılır. Menüde sağ üstteki kupa simgesi ve oyun sonundaki **Liderlik tablosu** düğmesi tabloyu gösterir; her oyunun sonunda koşulan mesafe (metre) gönderilir. Oturum yoksa en iyi skor saklanır, oturum açılınca gönderilir. Yerel köprü: `android/app/src/main/java/com/yuzyilinizinde/oyun/PlayGamesPlugin.java` (Play Games Services v2, `play-services-games-v2:22.1.0`).
-- **Android geri tuşu:** oyunda duraklatır, duraklatmada sürdürür, oyun sonunda menüye döner, menüde uygulamayı arka plana alır.
+- **Google Play Games liderlik tablosu:** Oyun açılınca Play Games oturumu kendiliğinden açılır. Menüde sağ üstteki kupa simgesi ve oyun sonundaki **Liderlik tablosu** düğmesi tabloyu gösterir; oyun bitince ya da duraklatıp menüye dönünce koşulan mesafe (metre) gönderilir. Oturum yoksa en iyi skor saklanır, oturum açılınca gönderilir. Yerel köprü: `android/app/src/main/java/com/yuzyilinizinde/oyun/PlayGamesPlugin.java` (Play Games Services v2, `play-services-games-v2:22.1.0`).
+- **Android geri tuşu:** oyunda duraklatır, duraklatmada sürdürür, oyun sonunda menüye döner, menüde uygulamayı arka plana alır; “Gizlilik” sayfasındayken oyuna geri götürür.
 - Tam ekran (sürükleyici mod), yatay yön, ekran kararmaz; uygulama arka plana geçince oyun duraklar.
 - Simge, uyarlanabilir simge katmanları (Android 13 tema simgesi dahil) ve açılış ekranı oyunun kendi çizimlerinden üretildi.
 - Hedef: Android 16 (API 36), en düşük: Android 7 (API 24). Reklam kimliği izni kaldırıldı; yalnızca internet izni var.
@@ -100,7 +102,7 @@ Oyun ücretsiz ve reklamsız; isteyenler için ayrı bir bağış sayfası var: 
 
 Kurulum: [`js/bagis-ayar.js`](js/bagis-ayar.js) dosyasındaki `window.BAGIS` ayarını doldurun.
 
-- `links`: her tutar için ödeme bağlantısı (Shopier, iyzico iyzilink, Papara “Bana Gönder”, Kreosus, Patreon, Ko-fi gibi bir hizmette tutara göre birer bağlantı oluşturup yapıştırın). Boş bırakılan tutar soluk görünür ve tıklanamaz.
+- `links`: her tutar için ödeme bağlantısı (Shopier, iyzico iyzilink, Papara “Bana Gönder”, Kreosus, Patreon, Ko-fi gibi bir hizmette tutara göre birer bağlantı oluşturup yapıştırın). Boş bırakılan tutar soluk görünür; tıklayana bağlantının henüz olmadığı söylenir.
 - `general`: tutarın karşı tarafta seçildiği tek bir genel bağış sayfası (doluysa bağlantısı boş olan tutarlar oraya gider).
 - `iban`, `ibanName`, `papara`: boşsa bölüm görünmez; doluysa kopyala düğmeleriyle gösterilir.
 
@@ -150,8 +152,9 @@ Aynı denetim GitHub Actions’ta da çalışır; yazım hatası, bilinmeyen sah
 
 - `index.html?ev=40` → doğrudan 40 numaralı olaydan başlar (numaralar 0’dan başlar); eğitim açılmaz.
 - `index.html?ev=40&god=1&auto=1` → ölümsüz, kendi kendine koşan önizleme.
-- `index.html?q=0.7` → görüntü kalitesini elle ayarlar (0.5–1).
-- `index.html?tut=1` → başlangıç eğitimini (daha önce tamamlanmış olsa da) yeniden gösterir.
+- `index.html?q=0.7` → görüntü kalitesini elle ayarlar (0.5–1); oyun onu kendisi değiştirmez.
+- `index.html?tut=1` → başlangıç eğitimini (daha önce tamamlanmış olsa da) yeniden gösterir; `tut=0` hiç göstermez.
+- `god=0`, `auto=0`, `debug=0` → o özellik kapalı sayılır (yazmamakla aynı).
 
 ## Dosya yapısı
 
@@ -181,7 +184,7 @@ privacy.html            Gizlilik politikası (Google Play için)
 bagis.html              Bağış sayfası (6 tutar; ödeme bağlantıları js/bagis-ayar.js içinde)
 assets/fonts/           Yazı tipleri (Libre Baskerville, Fira Sans) ve lisansları
 tools/denetle.js        Yayın öncesi denetim
-tools/build-www.mjs     Yayınlanacak dosyaları www/ (Android) ya da _site/ (Pages) klasörüne kopyalar
+tools/build-www.mjs     Yayınlanacak dosyaları www/ (Android) ya da _site/ (Pages) klasörüne kopyalar (başka hedef kabul etmez)
 QA-RAPORU.md            Son test turunun raporu: denetlenenler, bulunan ve düzeltilen hatalar, elle denenecekler
 package.json            Capacitor paketleri ve Android komutları
 capacitor.config.json   Uygulama kimliği, adı ve ayarları
