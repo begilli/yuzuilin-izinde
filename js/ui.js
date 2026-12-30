@@ -170,7 +170,7 @@
   UI.update = function (G) {
     if (G.mode === 'menu') return;
     UI.el.dist.textContent = U.fmtInt(G.score.dist);
-    UI.el.lights.textContent = G.score.lights;
+    UI.el.lights.textContent = U.fmtInt(G.score.lights);
   };
   UI.resetHud = function () { UI.runBest = UI.state.best.dist; clearTimeout(toastTimer); UI.el.toast.hidden = true; UI.lives(3); UI.tutorialHide(true); };
 
@@ -257,7 +257,7 @@
     $('#overYear').textContent = y;
     $('#overEvent').textContent = ev ? (ev.final ? 'Bugünü geçtin, geleceğe koşuyordun.' : 'Son tanıklığın: ' + ev.t) : 'Hikâye daha yeni başlıyordu.';
     $('#overDist').textContent = U.fmtInt(G.score.dist) + ' m';
-    $('#overLights').textContent = G.score.lights;
+    $('#overLights').textContent = U.fmtInt(G.score.lights);
     $('#overEvents').textContent = G.score.events;
     const isBest = UI.commitBest(G);
     const best = UI.state.best;

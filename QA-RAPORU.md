@@ -36,13 +36,10 @@ Bu sonuç gerçek telefon ya da tablette alınmadı. "Denenmeyenler" bölümü o
 - Görüntü kalitesi bir kez düşünce sonsuza dek düşük kalmıyor.
 - İki parmakla oynarken zıplama kesilmiyor; duraklatmada müzik başlamıyor; oyun sonu ekranı yanlışlıkla atlanmıyor.
 - Havada duran yapılar, taşan panolar, dönem adlarındaki i/İ ve bazı tarih bilgileri düzeltildi.
+- Son turda: kilitli dönem bildirimi hiçbir düğmenin üstüne binmiyor ve okunuyor; fıstık çamlarının tacı gövdeye değiyor; 2005 panosundaki "TL" çerçeveden ayrıldı; ışık sayısı da binlik ayraçla yazılıyor ("1.964").
 
 ## Bilinen küçük kusurlar
 
-- Kilitli döneme dokununca çıkan bildirim, dikey telefonda dönem düğmelerinin üstüne biniyor ve zor okunuyor; S24 yatayda "Gizlilik" satırını kısmen örtüyor.
-- Fıstık çamlarının yaklaşık yedide birinde taç ile gövde arasında ince bir boşluk var.
-- 2005 "Paradan altı sıfır atıldı" sahnesinde panodaki "TL" yazısı çerçeveye değiyor.
-- Işık sayısı binlik ayraçsız yazılıyor (mesafe "17.563", ışık "1964").
 - 30 kareye sınırlı ekranda ilk koşunun başında yaklaşık 12 saniye düşük kalite görünür.
 
 ## Denenmeyenler

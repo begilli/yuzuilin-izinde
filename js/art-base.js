@@ -672,13 +672,22 @@
     ctx.quadraticCurveTo(x + (tx - x) * 0.3 + h * 0.03, y - h * 0.4, x + h * 0.03, y);
     ctx.closePath();
     // şemsiye taç
+    const tac = [];
     for (let i = 0; i < 26; i++) {
       const u = rng();
       const bx = tx + (u - 0.5) * h * 0.85, by = ty - h * 0.06 - Math.sin(u * Math.PI) * h * 0.14 + rng() * h * 0.04;
       ctx.moveTo(bx + h * 0.1, by);
       ctx.ellipse(bx, by, h * U.lerp(0.07, 0.13, rng()), h * U.lerp(0.035, 0.06, rng()), 0, 0, TAU);
+      tac.push([bx, by]);
     }
     ctx.fill();
+    // gövde tacın içine kadar uzar, kümeleri ince dallar bağlar: hiçbir tohumda kopuk parça kalmaz
+    tac.sort((a, b) => a[0] - b[0]);
+    const near = tac.reduce((a, b) => (Math.abs(b[0] - tx) < Math.abs(a[0] - tx) ? b : a));
+    ctx.beginPath();
+    ctx.moveTo(tx - h * 0.012, ty + h * 0.004); ctx.lineTo(near[0] - h * 0.008, near[1]); ctx.lineTo(near[0] + h * 0.008, near[1]); ctx.lineTo(tx + h * 0.012, ty + h * 0.004); ctx.closePath();
+    ctx.fill();
+    for (let i = 1; i < tac.length; i++) P.line(ctx, tac[i - 1][0], tac[i - 1][1], tac[i][0], tac[i][1], h * 0.016);
   };
 
   P.fir = function (ctx, x, y, h, rng, snow) {
