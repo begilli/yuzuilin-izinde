@@ -13,6 +13,7 @@
 # zip'i açar, dosyaları depoya işler ve ardından derler. Zip'in içindeki iş akışı
 # dosyaları .github/eklenecek-is-akislari/ altına konur (Actions bunları kendi
 # kendine depoya yazamaz); gerekirse oradan .github/workflows/ içine taşıyın.
+# Depodaki bir iş akışı zip'tekinden farklıysa iş, uyarı yazar: dosyayı elle güncelleyin.
 #
 # İmzalama için depo sırları (Settings → Secrets and variables → Actions → New repository secret):
 #   ANDROID_KEYSTORE_BASE64   yükleme anahtarı (.jks) dosyasının base64 hâli
@@ -58,14 +59,27 @@ jobs:
             D=$(find /tmp/kaynak -maxdepth 2 -name package.json -printf '%h\n' | head -1)
             [ -n "$D" ] || { echo "::error::Zip içinde package.json bulunamadı."; exit 1; }
             rm -rf "$D/.git" "$D/node_modules" "$D/www" "$D/_site"
-            # Actions, iş akışı dosyalarını depoya yazamaz: kenara al
+            # Actions, iş akışı dosyalarını depoya yazamaz: kenara al. Depodakiyle aynı olan atılır;
+            # farklı olan kenarda kalır ve uyarı yazılır (elle güncellenmesi gerekir).
+            K="$D/.github/eklenecek-is-akislari"
             if [ -d "$D/.github/workflows" ]; then
-              mkdir -p "$D/.github/eklenecek-is-akislari"
+              mkdir -p "$K"
               for f in "$D"/.github/workflows/*; do
                 [ -f "$f" ] || continue
-                if [ -f ".github/workflows/$(basename "$f")" ]; then rm -f "$f"; else mv "$f" "$D/.github/eklenecek-is-akislari/"; fi
+                mv -f "$f" "$K/"
               done
               rm -rf "$D/.github/workflows"
+            fi
+            if [ -d "$K" ]; then
+              for f in "$K"/*; do
+                [ -f "$f" ] || continue
+                A=$(basename "$f")
+                [ -f ".github/workflows/$A" ] || continue
+                if cmp -s "$f" ".github/workflows/$A"; then rm -f "$f"; else
+                  echo "::warning::$A güncellenmedi: zip'teki sürüm depodakinden farklı. .github/eklenecek-is-akislari/$A dosyasının içeriğini .github/workflows/$A dosyasına elle yapıştırın."
+                fi
+              done
+              rm -rf .github/eklenecek-is-akislari
             fi
             cp -a "$D"/. .
             git rm -q --cached "$ZIP" 2>/dev/null || true
@@ -104,7 +118,7 @@ jobs:
 
       - name: Android SDK kur
         if: steps.kur.outputs.atla != '1'
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Oyunu denetle (sözdizimi ve olay listesi)
         if: steps.kur.outputs.atla != '1'
