@@ -36,6 +36,8 @@
   G.emit = function (ev, a, b) { (G.listeners[ev] || []).forEach((f) => f(a, b)); };
 
   // ------------------------------------------------------------- başlat
+  // koşunun açıldığı yıl: ilk olaydan biraz önce, ama dönemin başından geri değil (1980 seçilince 1979 yazmasın)
+  const openDec = (ev, back) => Math.max(ev.dec - back, IZ.ERAS[IZ.eraIndex(ev.dec)].from);
   G.reset = function (o) {
     o = o || {};
     G.attract = !!o.attract;
@@ -62,7 +64,7 @@
     const ev0 = IZ.EVENTS[startIdx];
     G.story = {
       queue: [], next: startIdx, lastF: null, cur: -1, curEv: null, startIdx: startIdx,
-      year: ev0.dec - 0.2, eraIdx: IZ.eraIndex(ev0.dec), futureT: 0, finalPassed: false,
+      year: openDec(ev0, 0.2), eraIdx: IZ.eraIndex(ev0.dec),
       // yıl çizgisi: [dünya x'i, ondalık yıl] noktaları; aralarında doğrusal ilerler
       points: [], hold: false,
     };
@@ -88,7 +90,7 @@
     const S = G.story;
     S.hold = false;
     const ev0 = IZ.EVENTS[S.next];
-    S.points = [{ x: G.camX, dec: ev0.dec - Math.min(0.2, 6 / G.SEC_PER_YEAR) }];
+    S.points = [{ x: G.camX, dec: openDec(ev0, Math.min(0.2, 6 / G.SEC_PER_YEAR)) }];
     S.year = S.points[0].dec;
     S.firstF = G.camX + G.distFor(leadSec, G.runT);
     S.firstT = G.runT + leadSec;
@@ -632,7 +634,9 @@
     G.emit('event', ev, item);
   }
 
-  // Dünya x'inden ondalık yıla (ve tersine): olay noktaları arasında doğrusal
+  // Dünya x'inden ondalık yıla (ve tersine): olay noktaları arasında doğrusal; son olaydan sonra yıllar sabit
+  // bir yol uzunluğuyla akar (o anki hıza bağlı olsaydı çarpınca bütün yıl çizgisi zıplardı)
+  function futurePerYear() { const q = G.story.queue, it = q[q.length - 1]; return G.SEC_PER_YEAR * Math.max(G.RUN_BASE, (it && it.vNom) || 0); }
   G.yearAtX = function (x) {
     const S = G.story, pts = S.points;
     if (!pts.length) return S.year;
@@ -642,7 +646,7 @@
       if (x < b.x) return U.lerp(a.dec, b.dec, (x - a.x) / Math.max(1, b.x - a.x));
     }
     const last = pts[pts.length - 1];
-    if (S.next >= IZ.EVENTS.length) return last.dec + (x - last.x) / (G.SEC_PER_YEAR * Math.max(200, G.speed));
+    if (S.next >= IZ.EVENTS.length) return last.dec + (x - last.x) / futurePerYear();
     return last.dec;
   };
   G.xAtYear = function (y) {
@@ -653,7 +657,7 @@
       if (y >= a.dec && y < b.dec) return U.lerp(a.x, b.x, (y - a.dec) / Math.max(1e-6, b.dec - a.dec));
     }
     const last = pts[pts.length - 1];
-    if (S.next >= IZ.EVENTS.length && y >= last.dec) return last.x + (y - last.dec) * G.SEC_PER_YEAR * Math.max(200, G.speed);
+    if (S.next >= IZ.EVENTS.length && y >= last.dec) return last.x + (y - last.dec) * futurePerYear();
     return null;
   };
 
@@ -670,9 +674,7 @@
       if (changed) { S.queue[cur].shown = true; onNewEvent(S.queue[cur]); }
     }
     // yıl: olaylar arasında doğrusal; son olaydan sonra gelecek yıllar akar
-    const last = S.queue[S.queue.length - 1];
-    if (last && last.ev.final && G.camX >= last.F) { S.finalPassed = true; S.futureT += dt; S.year = last.ev.dec + S.futureT / G.SEC_PER_YEAR; }
-    else S.year = G.yearAtX(G.camX);
+    S.year = G.yearAtX(G.camX);
     const era = IZ.eraIndex(S.year);
     if (era !== S.eraIdx) { S.eraIdx = era; G.emit('era', era); }
     if (G.char.setYear(S.year) && !G.attract) G.emit('outfit');
@@ -752,10 +754,10 @@
     if (G.mode !== 'play' && G.mode !== 'menu' && G.mode !== 'dying') return;
     const p = G.player;
     if (G.tut && G.mode === 'play') tutUpdate();
-    // efektler ve zaman ölçeği (eğitimde yönerge beklerken zaman neredeyse durur)
+    // efektler ve zaman ölçeği (eğitimde yönerge beklerken dünya yumuşakça durur)
     if (G.fx.slowT > 0) G.fx.slowT -= dt;
     let targetTS = G.mode === 'dying' ? 0.3 : (G.fx.slowT > 0 ? 0.74 : 1);
-    if (G.tut && G.tut.wait) targetTS = 0.035;
+    if (G.tut && G.tut.wait) targetTS = 0;
     G.timeScale = U.damp(G.timeScale, targetTS, G.mode === 'dying' ? 6 : (G.tut ? (G.tut.wait ? 16 : 6) : 3), dt);
     const sdt = dt * G.timeScale;
     G.fx.shake = Math.max(0, G.fx.shake - dt / 3.2);
@@ -812,8 +814,9 @@
     // ışıklar
     G.lights.forEach((l) => { l.t += dt; if (l.got) { l.gt = (l.gt || 0) + dt; if (l.gt > 0.5) l.gone = true; } });
 
-    // karakter
-    G.char.update(sdt, { speed: G.mode === 'dying' ? G.speed * 0.3 : G.speed, ground: p.ground, vy: p.vy, idle: false, hurt: p.hurtT > 0, dead: !p.alive, mourn: G.mournK });
+    // karakter (eğitimde yönerge beklerken dünya durur; karakter donmaz, durup bekler: atkısı ve saçı savrulur)
+    if (G.tut && G.tut.wait) G.char.update(dt, { speed: p.ground ? 0 : G.speed, ground: p.ground, vy: p.vy, idle: p.ground, hurt: false, dead: false });
+    else G.char.update(sdt, { speed: G.mode === 'dying' ? G.speed * 0.3 : G.speed, ground: p.ground, vy: p.vy, idle: false, hurt: p.hurtT > 0, dead: !p.alive, mourn: G.mournK });
     if (p.hurtT > 0) p.hurtT -= sdt;
     if (p.invT > 0) p.invT -= sdt;
 
@@ -936,9 +939,11 @@
     const px0 = p.x - OBS_W / 2, px1 = p.x + OBS_W / 2, py0 = p.y - HIT_H, py1 = p.y;
     for (let i = 0; i < G.obs.length; i++) {
       const o = G.obs[i];
-      if (!o.alive) continue;
+      if (!o.alive || o.pass) continue;
       const ox0 = o.x + o.hx0, ox1 = o.x + o.hx1, oy0 = o.y - o.ht, oy1 = o.y;
       if (px1 > ox0 && px0 < ox1 && py1 > oy0 + OBS_FOOT && py0 < oy1) {
+        // dokunulmazken içine girilen engel bir daha çarpmaz (süre tam içindeyken dolunca ikinci can gitmesin)
+        if (p.invT > 0) { o.pass = true; continue; }
         if (hurt('obs')) {
           o.alive = false;
           puff(o.x + o.w / 2, o.y - o.h / 2, 16, { sv: 320, up: 120, su: 160, g: 900, kind: 'debris', size: 0.8 });
