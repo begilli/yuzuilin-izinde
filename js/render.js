@@ -236,7 +236,7 @@
     fogBand(ctx, a.fog, 0.5 * (1 - a.darkness * 0.35), A.LAYERS.far.base + 30);
     // yıl geçişleri: uzak tepelerin üstünde, orta şeridin ARKASINDA dev rakamlar. Orta şerit
     // (evler, ağaçlar) rakamların yalnızca alt kenarını örter; rakamlar okunur kalır.
-    updateInk(a);
+    updateInk(a, dt);
     drawYearMarks(ctx);
     drawChunks(ctx, 'mid', chunkEm * 0.8);
     fogBand(ctx, a.fog, 0.4 * (1 - a.darkness * 0.35), A.LAYERS.mid.base + 30);
@@ -387,11 +387,11 @@
 
   // Gökyüzü açıksa koyu mürekkep, koyuysa açık mürekkep. İki mürekkep aynı anda yarı yarıya
   // karışınca yazı griye döner; bu yüzden eşikli (gecikmeli) karar verilir, geçiş kısa sürer.
-  function updateInk(a) {
+  function updateInk(a, dt) {
     const L = U.lum(U.mix(U.mix(a.skyMid, a.skyTop, 0.35), a.fog, 0.3));
     if (R.inkDark === undefined) R.inkDark = L > 0.53 ? 1 : 0;
     const target = L > 0.56 ? 1 : L < 0.5 ? 0 : (R.inkDark > 0.5 ? 1 : 0);
-    R.inkDark = U.damp(R.inkDark, target, 5, 1 / 60);
+    R.inkDark = U.damp(R.inkDark, target, 5, dt);
   }
   function inkMix() {
     const v = R.inkDark === undefined ? 1 : R.inkDark;
@@ -435,14 +435,14 @@
         it.text = B; it.textKey = key;
       }
       const B = it.text;
-      if (cx + B.w / 2 < 0 || cx - B.w / 2 > R.viewW) return;
+      if (cx + B.w / 2 + B.m < 0 || cx - B.w / 2 - B.m > R.viewW) return;
       const al = 1 - U.smoothstep(0.26, 0.5, Math.abs(cx - R.viewW * 0.5) / R.viewW);
       if (al < 0.01) return;
       // dikey: zemin çizgisinin üzerinde sabit bir yükseklikte, ekrana sığacak şekilde
       const topWU = U.clamp(R.gy / k - B.h - 230, 8, R.gy / k - B.h - 90);
-      const x = (cx - B.w / 2) * k, y = topWU * k;
-      if (ink.aL > 0.01) { ctx.globalAlpha = al * ink.aL; ctx.drawImage(B.light, x, y, B.w * k, B.h * k); }
-      if (ink.aD > 0.01) { ctx.globalAlpha = al * ink.aD; ctx.drawImage(B.dark, x, y, B.w * k, B.h * k); }
+      const x = (cx - B.w / 2 - B.m) * k, y = (topWU - B.m) * k, bw = (B.w + B.m * 2) * k, bh = (B.h + B.m * 2) * k;
+      if (ink.aL > 0.01) { ctx.globalAlpha = al * ink.aL; ctx.drawImage(B.light, x, y, bw, bh); }
+      if (ink.aD > 0.01) { ctx.globalAlpha = al * ink.aD; ctx.drawImage(B.dark, x, y, bw, bh); }
       // yıl işaretleri bir sonraki karede bu alanla çakışırsa geri çekilir
       R.textRects.push({ x0: cx - B.w / 2 + B.pad, x1: cx + B.w / 2 - B.pad, y0: topWU, y1: topWU + B.h, a: al });
     });
